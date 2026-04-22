@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odoo Partner Activation Framework</title>
+<style>
+:root{
+  --p:#714B67;--pd:#5C3A52;--pl:#8F5E7E;--ps:#F0E8EE;--pxs:#F8F3F7;
+  --w:#fff;--ow:#FAF9FB;--gl:#F4F1F6;--gm:#E2D8E8;--gd:#4A3F4F;
+  --td:#1F1424;--tm:#5A4F5F;--tl:#8A7F90;
+  --grn:#28A745;--gb:#EBF7EE;--gt:#1A6B2E;
+  --amb:#E8962A;--ab:#FEF5E7;--at:#8A5510;
+  --red:#DC3545;--rb:#FDECEA;--rt:#8B1A23;
+  --blu:#2678CF;--bb:#E8F1FB;--bt:#134D8A;
+  --tel:#0D9488;--tb:#E6F4F2;--tt:#0A6B62;
+  --bdr:#E2D8E8;--r:10px;--rs:6px;
+  --sh:0 2px 12px rgba(113,75,103,.08);
+  --shm:0 4px 20px rgba(113,75,103,.13);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:var(--pxs);color:var(--td);line-height:1.6}
+
+/* NAV */
+nav{background:var(--p);position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.2)}
+.ni{max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:54px;gap:12px}
+.logo{font-size:19px;font-weight:700;color:#fff;white-space:nowrap;flex-shrink:0}
+.logo span{opacity:.5;font-weight:400;font-size:12px;margin-left:8px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:6px 12px;border-radius:var(--rs);font-size:12px;font-weight:500;color:rgba(255,255,255,.65);cursor:pointer;white-space:nowrap;border:none;background:none;transition:all .15s}
+.tab:hover{background:rgba(255,255,255,.1);color:#fff}
+.tab.active{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+
+/* LAYOUT */
+.con{max-width:1140px;margin:0 auto;padding:28px 20px}
+.scr{display:none}.scr.active{display:block}
+
+/* TYPE */
+h1{font-size:25px;font-weight:700}
+h2{font-size:18px;font-weight:700}
+h3{font-size:14px;font-weight:700}
+p{font-size:13.5px;color:var(--tm);line-height:1.65}
+ul.bl{padding-left:17px}
+ul.bl li{font-size:13.5px;color:var(--tm);margin-bottom:5px;line-height:1.55}
+ul.bl li strong{color:var(--td)}
+.ey{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--pl);margin-bottom:5px}
+.sh{margin-bottom:24px}
+.sh p{margin-top:5px;font-size:14.5px}
+.div{height:1px;background:var(--bdr);margin:22px 0}
+
+/* CARDS */
+.card{background:var(--w);border:1px solid var(--bdr);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.csm{background:var(--w);border:1px solid var(--bdr);border-radius:var(--rs);padding:12px 14px}
+
+/* BADGES */
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.bp{background:#EDE6F0;color:var(--p)}
+.bg{background:var(--gb);color:var(--gt)}
+.ba{background:var(--ab);color:var(--at)}
+.br{background:var(--rb);color:var(--rt)}
+.bb{background:var(--bb);color:var(--bt)}
+.bt2{background:var(--tb);color:var(--tt)}
+.bgr{background:var(--gl);color:var(--gd)}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.g3 [style*="grid-column:span 2"]{grid-column:span 2}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* CALLOUTS */
+.co{border-radius:0 var(--r) var(--r) 0;padding:13px 16px;margin:12px 0}
+.co-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.co p{font-size:13px;line-height:1.6}
+.co-p{border-left:4px solid var(--p);background:var(--ps)}
+.co-p .co-lbl{color:var(--p)}.co-p p{color:var(--pd)}
+.co-t{border-left:4px solid var(--tel);background:var(--tb)}
+.co-t .co-lbl{color:var(--tel)}.co-t p{color:var(--tt)}
+.co-r{border-left:4px solid var(--red);background:var(--rb)}
+.co-r .co-lbl{color:var(--rt)}.co-r p{color:var(--rt)}
+.co-g{border-left:4px solid var(--grn);background:var(--gb)}
+.co-g .co-lbl{color:var(--gt)}.co-g p{color:var(--gt)}
+
+/* DO/WARN */
+.do-b{background:var(--gb);border:1px solid #B8E4C4;border-radius:var(--r);padding:13px 15px;margin-bottom:11px}
+.do-b .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gt);margin-bottom:6px}
+.do-b ul{padding-left:15px}.do-b li{font-size:13px;color:#1A4A28;margin-bottom:4px}
+.wa-b{background:var(--rb);border:1px solid #F2C0C4;border-radius:var(--r);padding:13px 15px;margin-bottom:11px}
+.wa-b .lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--rt);margin-bottom:6px}
+.wa-b ul{padding-left:15px}.wa-b li{font-size:13px;color:var(--rt);margin-bottom:4px}
+
+/* HERO */
+.hero{background:var(--p);border-radius:14px;padding:44px 46px;color:#fff;position:relative;overflow:hidden;margin-bottom:26px}
+.hero::before{content:'';position:absolute;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.05);top:-90px;right:-60px}
+.hero::after{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.04);bottom:-40px;left:44px}
+.hero h1{font-size:34px;font-weight:800;line-height:1.12;position:relative}
+.hero h1 span{color:#D4B8C9}
+.hero p{color:rgba(255,255,255,.75);font-size:15px;margin-top:10px;max-width:540px;position:relative}
+.pills{display:flex;gap:8px;margin-top:16px;position:relative;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:4px 13px;font-size:12px;font-weight:500;color:#fff}
+
+/* PHASE FLOW */
+.pflow{display:flex;margin:18px 0;overflow-x:auto;border-radius:var(--r);overflow:hidden;border:1px solid var(--bdr);box-shadow:var(--sh)}
+.pstep{flex:1;min-width:120px}
+.ph{padding:11px 10px;text-align:center}
+.ph .pn{font-size:20px;font-weight:800;color:#fff}
+.ph .pl2{font-size:12px;font-weight:600;color:#fff;margin-top:2px}
+.ph .ps2{font-size:10px;color:rgba(255,255,255,.75);margin-top:1px}
+.pb{background:var(--w);padding:13px 12px;min-height:110px;border-right:1px solid var(--bdr)}
+.pstep:last-child .pb{border-right:none}
+.pb ul{padding-left:14px}
+.pb li{font-size:12px;color:var(--tm);margin-bottom:4px;line-height:1.5}
+
+/* MATRIX */
+.mwrap{position:relative}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-left:42px}
+.mcell{border-radius:var(--r);padding:18px;cursor:pointer;border:2px solid transparent;transition:all .18s}
+.mcell:hover{transform:translateY(-2px);box-shadow:var(--shm)}
+.mcell.sel{border-color:var(--p)!important}
+.mcell h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.mcell ul{padding-left:14px}
+.mcell li{font-size:12.5px;color:var(--tm);margin-bottom:3px}
+.mc1{background:var(--ab)}.mc1 h3{color:var(--at)}
+.mc2{background:var(--gb)}.mc2 h3{color:var(--gt)}
+.mc3{background:var(--rb)}.mc3 h3{color:var(--rt)}
+.mc4{background:var(--bb)}.mc4 h3{color:var(--bt)}
+.ay{position:absolute;left:0;top:0;bottom:0;width:42px;display:flex;flex-direction:column}
+.ayl{flex:1;display:flex;align-items:center;justify-content:center}
+.ayl span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tl)}
+.ax{display:flex;margin-left:42px;margin-top:6px}
+.axl{flex:1;text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tl)}
+.qdet{margin-top:14px;border-left:4px solid var(--p);background:var(--w);border-radius:0 var(--r) var(--r) 0;padding:16px 18px;display:none}
+.qdet h3{font-size:14px;font-weight:700;margin-bottom:8px}
+.qdet ul{padding-left:17px}
+.qdet li{font-size:13px;color:var(--tm);margin-bottom:5px;line-height:1.55}
+
+/* PROFILE CARDS */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.pcard{border-radius:var(--r);border:1.5px solid var(--bdr);background:var(--w);overflow:hidden;cursor:pointer;transition:all .18s;box-shadow:var(--sh)}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--shm);border-color:var(--gm)}
+.pcard.active{border-color:var(--p);box-shadow:0 0 0 3px rgba(113,75,103,.12)}
+.pcbar{height:4px}
+.pchead{padding:13px 15px 10px}
+.pchead h3{font-size:13.5px;font-weight:700;margin-bottom:3px}
+.pchead p{font-size:12px;color:var(--tm);line-height:1.5}
+.pbook{margin-top:22px;display:none}
+.pbook.active{display:block}
+.pnote{background:var(--ps);border-left:4px solid var(--p);padding:11px 14px;border-radius:0 var(--rs) var(--rs) 0;font-size:13.5px;color:var(--pd);font-style:italic;margin-bottom:18px}
+.slist{display:flex;flex-direction:column;gap:11px}
+.si{display:flex;gap:13px;align-items:flex-start}
+.snum{min-width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb strong{font-size:13.5px;color:var(--td);display:block;margin-bottom:2px}
+.sb p{font-size:12.5px}
+.kpills{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+
+/* 90-DAY PLAN */
+.pgrd{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:var(--r);overflow:hidden;box-shadow:var(--shm);border:1px solid var(--bdr)}
+.pch{padding:13px 11px;text-align:center}
+.pch .dl{font-size:13px;font-weight:800;color:#fff}
+.pch .ds{font-size:10px;color:rgba(255,255,255,.8);margin-top:2px}
+.pcb{padding:14px 13px;background:var(--w);border-right:1px solid var(--bdr);min-height:260px}
+.pcb:last-child{border-right:none}
+.pi{display:flex;gap:7px;margin-bottom:9px;font-size:13px;color:var(--tm);line-height:1.5}
+.pi::before{content:'';min-width:5px;height:5px;border-radius:50%;margin-top:7px;flex-shrink:0;background:var(--gm)}
+.pcf{padding:9px 13px;background:var(--gl);display:flex;flex-wrap:wrap;gap:5px;border-top:1px solid var(--bdr)}
+
+/* KPI TABLE */
+.ktbl{width:100%;border-collapse:collapse;font-size:13px}
+.ktbl th{text-align:left;padding:9px 13px;background:var(--p);color:#fff;font-weight:600;font-size:11.5px}
+.ktbl th:first-child{border-radius:var(--rs) 0 0 0}.ktbl th:last-child{border-radius:0 var(--rs) 0 0}
+.ktbl td{padding:9px 13px;border-bottom:1px solid var(--bdr);color:var(--tm);vertical-align:top}
+.ktbl tr:last-child td{border-bottom:none}
+.ktbl tr:nth-child(even) td{background:var(--pxs)}
+.kv{font-weight:700;color:var(--p);white-space:nowrap}
+
+/* AM ROLES */
+.rcard{border-radius:var(--r);border:1px solid var(--bdr);background:var(--w);overflow:hidden;box-shadow:var(--sh)}
+.rhead{padding:11px 13px 9px}
+.rico{font-size:20px;margin-bottom:5px}
+.rhead h3{font-size:13px}
+.rbody{padding:11px 13px;border-top:1px solid var(--bdr)}
+.rbody ul{padding-left:15px;margin-bottom:9px}
+.rbody li{font-size:12.5px;color:var(--tm);margin-bottom:3px}
+.ex{background:var(--gl);border-radius:var(--rs);padding:8px 10px;font-size:12px;color:var(--pd);font-style:italic;border-left:3px solid var(--pl)}
+.ex strong{font-style:normal;font-size:10px;display:block;text-transform:uppercase;letter-spacing:.06em;color:var(--p);margin-bottom:2px}
+
+/* MEETING AGENDA */
+.ag{border-left:3px solid var(--p);padding-left:13px;margin-bottom:13px}
+.at2{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--pl);margin-bottom:3px}
+.atit{font-size:13.5px;font-weight:700;color:var(--td);margin-bottom:3px}
+.ad{font-size:12.5px;color:var(--tm)}
+
+/* RITUAL */
+.rit{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px}
+.rn{min-width:27px;height:27px;border-radius:50%;background:var(--p);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rb2 strong{font-size:13.5px;color:var(--td);display:block;margin-bottom:2px}
+.rb2 p{font-size:12.5px}
+
+/* JOURNEY TRACK */
+.jtrack{display:flex;overflow-x:auto;border-radius:var(--r);border:1px solid var(--bdr);box-shadow:var(--sh);margin:14px 0}
+.jstage{flex:1;min-width:130px}
+.jh{padding:10px 9px 8px;text-align:center}
+.jh .jq{font-size:10px;font-weight:700;opacity:.8;color:#fff}
+.jh .jl{font-size:12px;font-weight:700;color:#fff;margin-top:2px}
+.jb{background:var(--w);padding:10px;min-height:108px;border-right:1px solid var(--bdr)}
+.jstage:last-child .jb{border-right:none}
+.jb ul{padding-left:13px}
+.jb li{font-size:11.5px;color:var(--tm);margin-bottom:3px;line-height:1.5}
+.jam{background:var(--pxs);padding:7px 10px;border-top:1px solid var(--bdr);font-size:11px;color:var(--pd);font-weight:500}
+
+/* METRIC */
+.met{background:var(--w);border:1px solid var(--bdr);border-radius:var(--r);padding:15px;text-align:center;box-shadow:var(--sh)}
+.met .val{font-size:26px;font-weight:800;color:var(--p)}
+.met .lbl{font-size:11.5px;color:var(--tl);margin-top:3px}
+
+/* ROADMAP */
+.rphase{border-left:3px solid var(--bdr);padding-left:18px;padding-bottom:24px;position:relative;margin-left:10px}
+.rphase:last-child{border-left:3px solid transparent;padding-bottom:0}
+.rdot{width:16px;height:16px;border-radius:50%;position:absolute;left:-10px;top:3px;border:3px solid var(--w);box-shadow:0 0 0 2px var(--bdr)}
+.rph-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.rph-head h3{font-size:15px;font-weight:700}
+.ritems{display:flex;flex-direction:column;gap:7px}
+.ri{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--tm);line-height:1.55}
+.ri::before{content:'';min-width:6px;height:6px;border-radius:50%;background:var(--gm);margin-top:8px;flex-shrink:0}
+.ri.ok::before{background:var(--grn)}
+.ri.ng::before{background:var(--red)}
+
+/* TIMELINE */
+.tl{position:relative;padding-left:26px}
+.tl::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--bdr)}
+.tli{position:relative;margin-bottom:20px}
+.tli:last-child{margin-bottom:0}
+.tld{position:absolute;left:-22px;top:3px;width:13px;height:13px;border-radius:50%;border:3px solid var(--w);box-shadow:0 0 0 2px var(--bdr)}
+.tlh{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+
+/* SVC CARDS */
+.svc{border-radius:var(--r);border:1px solid var(--bdr);background:var(--w);box-shadow:var(--sh);overflow:hidden}
+.svch{padding:11px 13px 9px}
+.svch h3{font-size:13px;margin-bottom:3px}
+.svct{font-size:11px;color:var(--tl)}
+.svcb{padding:9px 13px 13px;border-top:1px solid var(--bdr)}
+.svcb ul{padding-left:14px;margin-bottom:8px}
+.svcb li{font-size:12.5px;color:var(--tm);margin-bottom:3px}
+.svcw{background:var(--pxs);border-radius:var(--rs);padding:7px 10px;font-size:12px;color:var(--pd)}
+.svcw strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--p);margin-bottom:2px}
+
+/* EMAIL */
+.email{background:var(--gl);border:1px solid var(--bdr);border-radius:var(--r);padding:14px 16px;font-family:monospace;font-size:12.5px;color:var(--tm);line-height:1.8}
+.email strong{color:var(--td)}
+
+@media(max-width:768px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .pgrd{grid-template-columns:1fr 1fr}
+  .mgrid{grid-template-columns:1fr;margin-left:0}
+  .ay{display:none}
+  .hero h1{font-size:26px}
+  .tab{padding:6px 8px;font-size:11px}
+  .hero{padding:30px 22px}
+  .pflow{flex-direction:column}
+}
+footer{background:var(--p);color:rgba(255,255,255,.6);text-align:center;padding:16px;font-size:12.5px;margin-top:52px}
+
+/* MEETING LIBRARY */
+.ml-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.ml-pill{display:inline-flex;align-items:center;padding:5px 13px;border-radius:20px;font-size:12px;font-weight:600}
+.ml-direct{background:#FEF5E7;color:#8A5510;border:1px solid #F5D5A0}
+.ml-indirect{background:#E6F4F2;color:#0A6B62;border:1px solid #9DD6D0}
+.ml-section-label{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--bdr)}
+.mlg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.mlcard{border-radius:var(--r);border:1.5px solid var(--bdr);background:var(--w);box-shadow:var(--sh);overflow:hidden;transition:border-color .15s}
+.mlcard:hover{border-color:var(--gm)}
+.mlcard.open{border-color:var(--p)}
+.mlhead{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.ml-ico{font-size:22px;flex-shrink:0}
+.ml-info{flex:1;min-width:0}
+.ml-title{font-size:13.5px;font-weight:700;color:var(--td)}
+.ml-sub{font-size:12px;color:var(--tl);margin-top:2px}
+.ml-tag{flex-shrink:0;font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px}
+.ml-arrow{font-size:13px;color:var(--gm);transition:transform .2s;flex-shrink:0}
+.mlcard.open .ml-arrow{transform:rotate(90deg);color:var(--p)}
+.mlbody{display:none;padding:0 16px 16px;border-top:1px solid var(--bdr)}
+.mlcard.open .mlbody{display:block}
+.ml2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.ml-section{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--pl);margin-bottom:7px}
+.ml-agenda{background:var(--pxs);border-radius:var(--rs);padding:12px 14px;margin:12px 0}
+.ml-aitem{display:flex;gap:10px;margin-bottom:9px;font-size:13px;color:var(--tm);line-height:1.55}
+.ml-aitem:last-child{margin-bottom:0}
+.ml-time{min-width:70px;font-weight:700;color:var(--p);font-size:12px;flex-shrink:0;padding-top:1px}
+.ml-win{font-size:13px;color:var(--gt);background:var(--gb);border-radius:var(--rs);padding:9px 12px;margin-top:10px}
+@media(max-width:768px){.mlg{grid-template-columns:1fr}.ml2col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="ni">
+    <div class="logo">odoo <span>Partner Activation Framework</span></div>
+    <div class="tabs">
+      <button class="tab active"  onclick="S('home')">Overview</button>
+      <button class="tab" onclick="S('matrix')">Matrix</button>
+      <button class="tab" onclick="S('profiles')">Profiles</button>
+      <button class="tab" onclick="S('onboarding')">Onboarding</button>
+      <button class="tab" onclick="S('services')">Partner Services</button>
+      <button class="tab" onclick="S('meetings')">Meeting Library</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ OVERVIEW ═══ -->
+<div id="screen-home" class="scr active"><div class="con">
+
+  <div class="hero">
+    <h1>Partner Activation<br><span>Framework</span></h1>
+    <p>A data-driven playbook for activating, enabling, and scaling Odoo partners, from first diagnosis to measurable channel impact.</p>
+    <div class="pills">
+      <span class="pill">🎯 Activate more partners</span>
+      <span class="pill">📊 Data-driven channel</span>
+      <span class="pill">⚡ 90-day activation model</span>
+      <span class="pill">🧭 AM as strategic advisor</span>
+    </div>
+  </div>
+
+  <div class="co co-p" style="margin-bottom:22px">
+    <div class="co-lbl">North star</div>
+    <p>"A good partner manager is not a quotation maker. They help partners grow: in knowledge, capacity, sales skills, and business skills. With that growth, sales come naturally."</p>
+  </div>
+
+  <h2 style="margin-bottom:14px">The 5-phase activation model</h2>
+  <p style="margin-bottom:14px">Every partner goes through the same lifecycle. Your job as AM is to move them forward through each phase deliberately.</p>
+
+  <div class="pflow">
+    <div class="pstep">
+      <div class="ph" style="background:#2678CF"><div class="pn">1</div><div class="pl2">Diagnose</div><div class="ps2">Week 1</div></div>
+      <div class="pb"><ul><li>Run Qualification 360°</li><li>Place in matrix (6–9 mo+)</li><li>Identify profile type</li><li>Find primary blocker</li></ul></div>
+    </div>
+    <div class="pstep">
+      <div class="ph" style="background:var(--p)"><div class="pn">2</div><div class="pl2">Prescribe</div><div class="ps2">Week 1–2</div></div>
+      <div class="pb"><ul><li>Select profile playbook</li><li>Set commitment plan</li><li>PLO or self-learning path</li><li>Professionalization workshop</li></ul></div>
+    </div>
+    <div class="pstep">
+      <div class="ph" style="background:#E8962A"><div class="pn">3</div><div class="pl2">Activate</div><div class="ps2">Days 1–90</div></div>
+      <div class="pb"><ul><li>Execute 90-day plan (Q.IV)</li><li>Co-sell first deal</li><li>Bring first lead</li><li>Biweekly KPI check-ins</li></ul></div>
+    </div>
+    <div class="pstep">
+      <div class="ph" style="background:#20A45A"><div class="pn">4</div><div class="pl2">Validate</div><div class="ps2">Day 90</div></div>
+      <div class="pb"><ul><li>Cert ✓ Deal ✓ ROI ✓</li><li>Success → Q.II track</li><li>Fail → 30-day notice</li><li>Document learnings</li></ul></div>
+    </div>
+    <div class="pstep">
+      <div class="ph" style="background:#28A745"><div class="pn">5</div><div class="pl2">Scale</div><div class="ps2">Year 1+</div></div>
+      <div class="pb"><ul><li>Silver/Gold targets</li><li>GTM expansion</li><li>Hiring roadmap</li><li>Quarterly KPI review</li></ul></div>
+    </div>
+  </div>
+
+  <div class="co co-g" style="margin-top:14px">
+    <div class="co-lbl">💡 Accelerate phases 4 &amp; 5</div>
+    <p>Partners can deepen their expertise faster by specializing in specific Odoo apps through MasterClasses or Technical Training. Both are available via <a href="#" onclick="S('services');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelector('[onclick*=services]').classList.add('active');return false;" style="color:var(--gt);font-weight:600">Partner Services →</a></p>
+  </div>
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:14px">🧢 The AM's six roles</h2>
+  <p style="margin-bottom:16px">You wear different hats depending on what your partner needs. The best AMs know which one to put on and when.</p>
+
+  <div class="g3" style="margin-bottom:14px">
+    <div class="rcard">
+      <div class="rhead" style="background:var(--bb)"><div class="rico">🔍</div><h3>Gap Analysis Expert</h3><p style="font-size:11.5px;color:var(--bt);margin-top:3px">Business intelligence they don't have</p></div>
+      <div class="rbody">
+        <ul><li>Benchmark closing rate vs. top partners in region</li><li>Spot where they're losing deals in the funnel</li><li>Bring market trends before they see them</li></ul>
+        <div class="ex"><strong>Say this</strong>"Your close rate is 20% lower than top partners here: specifically at Discovery. Can I see your qualification script? I think I know what's happening."</div>
+      </div>
+    </div>
+    <div class="rcard">
+      <div class="rhead" style="background:var(--ps)"><div class="rico">🏗️</div><h3>Methodology Coach</h3><p style="font-size:11.5px;color:var(--pl);margin-top:3px">The Odoo Way: efficiency guardian</p></div>
+      <div class="rbody">
+        <ul><li>Teach them to say "no" to bad customizations</li><li>Run project post-mortems to find missed red flags</li><li>Protect margins from scope creep</li></ul>
+        <div class="ex"><strong>Say this</strong>"Bring me your toughest recent project. Let's post-mortem it together and find the red flags visible during the sales cycle."</div>
+        <div class="ex" style="margin-top:8px"><strong>💡 Use the Services team</strong>You can bring in a BSA via Partner Packs to support methodology coaching directly on a live project. Post-mortems done together with Odoo's team are the fastest way to change how a partner works.</div>
+      </div>
+    </div>
+    <div class="rcard">
+      <div class="rhead" style="background:var(--gb)"><div class="rico">💰</div><h3>Revenue Accelerator</h3><p style="font-size:11.5px;color:var(--gt);margin-top:3px">Shadow closer, sales enablement</p></div>
+      <div class="rbody">
+        <ul><li>Role-play live demos with their toughest prospect</li><li>Move them from "selling hours" to "selling packages"</li><li>Handle the "SAP is safer" objection with them live</li></ul>
+        <div class="ex"><strong>Say this</strong>"Bring me your toughest lead this week. We'll role-play the demo together before the real call."</div>
+      </div>
+    </div>
+    <div class="rcard">
+      <div class="rhead" style="background:var(--ab)"><div class="rico">🧑‍💼</div><h3>Scale Architect</h3><p style="font-size:11.5px;color:var(--at);margin-top:3px">Hiring, team structure, cert roadmaps</p></div>
+      <div class="rbody">
+        <ul><li>Give concrete hiring roadmaps, not just "you should grow"</li><li>Map which certs unlock the next tier + commission impact</li><li>Help them see subcontracting as a safe first step</li></ul>
+        <div class="ex"><strong>Say this</strong>"Here's exactly which certs your next hire needs for Silver, and what that tier jump means for your commissions."</div>
+        <div class="ex" style="margin-top:8px"><strong>💡 Learn from the BSAs</strong>Partners can connect with Odoo's BSA team through Partner Packs to learn how to structure and grow a consulting practice. BSAs who have worked across dozens of implementations are one of the best models for how to build a high-performing delivery team.</div>
+      </div>
+    </div>
+    <div class="rcard">
+      <div class="rhead" style="background:var(--tb)"><div class="rico">🧭</div><h3>Internal Navigator</h3><p style="font-size:11.5px;color:var(--tt);margin-top:3px">The human API inside Odoo</p></div>
+      <div class="rbody">
+        <ul><li>Give early visibility on upcoming features for their niche</li><li>Escalate support tickets and unblock fast</li><li>Help them market before the competition sees it</li></ul>
+        <div class="ex"><strong>Say this</strong>"I got early sight on a v18 feature perfect for your manufacturing niche. Build a webinar before anyone else in your region does."</div>
+        <div class="ex" style="margin-top:8px"><strong>💡 LinkedIn tip for partners</strong>Recommend they follow Fabien Pinckaers, Fabrice Henrion, and Odoo managers in San Francisco. This is the fastest way to stay ahead of product direction and company news before it becomes public knowledge.</div>
+      </div>
+    </div>
+    <div class="rcard">
+      <div class="rhead" style="background:var(--rb)"><div class="rico">🛡️</div><h3>Quality Guardian</h3><p style="font-size:11.5px;color:var(--rt);margin-top:3px">Red flags, risk, reputation</p></div>
+      <div class="rbody">
+        <ul><li>Run Qualification 360° early: don't assume commitment</li><li>Flag methodology resistance before it becomes a failure</li><li>Protect the partner's reputation and Odoo's</li></ul>
+        <div class="ex"><strong>Red flags</strong>No dedicated resource · Heavy customization dependency · Founder uninvolved · No clear ICP · Missing certifications</div>
+      </div>
+    </div>
+  </div>
+
+
+</div></div>
+
+<!-- ═══ MATRIX ═══ -->
+<div id="screen-matrix" class="scr"><div class="con">
+  <div class="sh">
+    <div class="ey">Applies after 6–9 months of partnership history</div>
+    <h1>Partner segmentation matrix</h1>
+    <p>Plot each partner by revenue generated × partner potential. Your strategy: and AM investment level: depends entirely on the quadrant.</p>
+  </div>
+
+  <div class="co co-t" style="margin-bottom:18px">
+    <div class="co-lbl">📅 Portfolio evaluation cadence</div>
+    <p>This evaluation should be done every three months. A partner's quadrant can and should change as they grow, stall, or activate. Review your full portfolio at the start of each quarter and adjust your investment level accordingly.</p>
+  </div>
+
+  <div class="mwrap">
+    <div class="ay">
+      <div class="ayl"><span>High revenue</span></div>
+      <div class="ayl"><span>Low revenue</span></div>
+    </div>
+    <div class="mgrid">
+      <div class="mcell mc1" onclick="selQ(1,this)">
+        <h3>⚡ Q.I: Optimize efficiency</h3>
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--at);margin:6px 0 5px">Partner examples</p>
+        <ul><li>Partners that rescue failing projects</li><li>Content with current size, no hiring plans</li><li>No interest in new verticals or countries</li><li>"One big op" kind of partner</li></ul>
+        <p style="font-size:11px;color:var(--tl);margin-top:8px">Click to see goal &amp; steps →</p>
+      </div>
+      <div class="mcell mc2" onclick="selQ(2,this)">
+        <h3>⭐ Q.II: Scale growth</h3>
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gt);margin:6px 0 5px">Partner examples</p>
+        <ul><li>Dedicated salesperson, not just the founder</li><li>Propose multi-year contracts independently</li><li>Invest in their own brand: webinars, case studies</li><li>Consistent pipeline, quarter after quarter</li></ul>
+        <p style="font-size:11px;color:var(--tl);margin-top:8px">Click to see goal &amp; steps →</p>
+      </div>
+      <div class="mcell mc3" onclick="selQ(3,this)">
+        <h3>⚠️ Q.III: Diagnose or exit</h3>
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rt);margin:6px 0 5px">Partner examples</p>
+        <ul><li>Rarely respond or show up to meetings</li><li>No self-sourced leads, entirely dependent on AM</li><li>One or two-person shop with no clear growth plan</li></ul>
+        <p style="font-size:11px;color:var(--tl);margin-top:8px">Click to see goal &amp; steps →</p>
+      </div>
+      <div class="mcell mc4" onclick="selQ(4,this)">
+        <h3>🚀 Q.IV: Activate &amp; convert</h3>
+        <p style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--bt);margin:6px 0 5px">Partner examples</p>
+        <ul><li>Sales and tech team in place, no Odoo deals closed yet</li><li>Community partners with strong technical skills</li><li>Signed up 6-12 months ago, engaged but no closed deals</li></ul>
+        <p style="font-size:11px;color:var(--tl);margin-top:8px">Click to see goal &amp; steps →</p>
+      </div>
+    </div>
+    <div class="ax"><div class="axl">Low potential</div><div class="axl">High potential</div></div>
+  </div>
+  <div id="qdet" class="qdet"></div>
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:12px">AM investment by quadrant</h2>
+  <div class="g4">
+    <div class="csm" style="border-top:3px solid var(--amb)"><h3 style="color:var(--at);margin-bottom:6px">Q.I: Medium</h3><ul class="bl"><li>Efficiency and repeatability focus</li><li>Validate if growth ambition exists</li><li>If yes → migrate toward Q.II</li></ul></div>
+    <div class="csm" style="border-top:3px solid var(--grn)"><h3 style="color:var(--gt);margin-bottom:6px">Q.II: Very High</h3><ul class="bl"><li>Highest ROI on your time</li><li>Protect and grow these partners</li><li>Biweekly minimum, always</li></ul></div>
+    <div class="csm" style="border-top:3px solid var(--red)"><h3 style="color:var(--rt);margin-bottom:6px">Q.III: Low</h3><ul class="bl"><li>Diagnose fast, decide fast</li><li>Don't over-invest</li><li>Clear go/no-go call</li></ul></div>
+    <div class="csm" style="border-top:3px solid var(--blu)"><h3 style="color:var(--bt);margin-bottom:6px">Q.IV: High</h3><ul class="bl"><li>Highest activation ROI</li><li>90-day plan, co-sell, leads</li><li>Day 90 = hard decision gate</li></ul></div>
+  </div>
+
+  <div class="div"></div>
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <h2 style="margin-bottom:0">90-day activation plan</h2>
+    <span class="badge bb">Q.IV partners only</span>
+  </div>
+  <p style="margin-bottom:16px">Your highest-ROI investment of AM time. Set the expectation at Day 0: success criteria must be met by Day 90 or Q.III protocol begins.</p>
+
+  <div class="pgrd">
+    <div>
+      <div class="pch" style="background:#4A3F4F"><div class="dl">Day 0</div><div class="ds">Prepare for meeting</div></div>
+      <div class="pcb">
+        <div class="pi"><span>Check data: users, sales, opps, historical info</span></div>
+        <div class="pi"><span>Partner-generated vs Odoo-generated deals</span></div>
+        <div class="pi"><span>Activity level: marketing, hiring, AM meetings</span></div>
+        <div class="pi"><span>Run Qualification 360°: know who you're meeting</span></div>
+        <div class="pi"><span>Identify key blockers stopping growth</span></div>
+        <div class="pi"><span>Prepare questions and goals proposal</span></div>
+      </div>
+      <div class="pcf"><span class="badge bgr">CRM review</span><span class="badge bgr">360° assessment</span></div>
+    </div>
+    <div>
+      <div class="pch" style="background:#2678CF"><div class="dl">Days 1–30</div><div class="ds">Foundation & positioning</div></div>
+      <div class="pcb">
+        <div class="pi"><span>Be transparent on partner status</span></div>
+        <div class="pi"><span>Ask for commitment and shared goals</span></div>
+        <div class="pi"><span>Target market, niche, value proposition</span></div>
+        <div class="pi"><span>Review pitch deck and quotations together</span></div>
+        <div class="pi"><span>Set certification deadline + FUP cadence</span></div>
+        <div class="pi"><span>Demo if needed (Airproof, Techpro…)</span></div>
+        <div class="pi"><span>Role-play a demo or discovery call together</span></div>
+      </div>
+      <div class="pcf"><span class="badge bb">Commitment plan</span><span class="badge bb">Cert deadline</span></div>
+    </div>
+    <div>
+      <div class="pch" style="background:#E8962A"><div class="dl">Days 31–60</div><div class="ds">Pipeline creation</div></div>
+      <div class="pcb">
+        <div class="pi"><span>1 MKT activation: webinar, ads, referrals</span></div>
+        <div class="pi"><span>Ask for 2 referrals from existing network</span></div>
+        <div class="pi"><span>AM provides 1 qualified lead</span></div>
+        <div class="pi"><span>Support discovery calls + solution positioning</span></div>
+        <div class="pi"><span>Co-sell: join their next prospect call as shadow closer</span></div>
+        <div class="pi"><span>Connect with mentor partner if needed</span></div>
+      </div>
+      <div class="pcf"><span class="badge ba">1 MKT action</span><span class="badge ba">2 referrals</span><span class="badge ba">1 AM lead</span></div>
+    </div>
+    <div>
+      <div class="pch" style="background:#28A745"><div class="dl">Days 61–90</div><div class="ds">Conversion & validation</div></div>
+      <div class="pcb">
+        <div class="pi"><span>Support proposal, pricing, negotiation</span></div>
+        <div class="pi"><span>Demo support if needed</span></div>
+        <div class="pi"><span>By now: close to closing 1 deal</span></div>
+        <div class="pi"><span>Document learnings + refine next steps</span></div>
+        <div class="pi"><span>Check: succeed or failed?</span></div>
+        <div class="pi"><span>Go/no-go decision at Day 90</span></div>
+      </div>
+      <div class="pcf"><span class="badge bg">1 deal closed</span><span class="badge bg">Learnings doc</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;border-left:4px solid var(--red)">
+    <h3 style="color:var(--rt);font-size:14px;margin-bottom:10px">⚠️ Day 90 decision gate: no exceptions</h3>
+    <div class="g2">
+      <div>
+        <p style="font-size:12.5px;font-weight:700;color:var(--gt);margin-bottom:5px">✅ Success: move to Q.II track</p>
+        <ul class="bl"><li>Certification achieved or in final week</li><li>At least 1 deal closed or in final negotiation</li><li>$1,950 investment on track to recover year 1</li><li>Set Silver/Gold path. Biweekly growth syncs begin.</li></ul>
+      </div>
+      <div>
+        <p style="font-size:12.5px;font-weight:700;color:var(--rt);margin-bottom:5px">❌ No progress: Q.III protocol</p>
+        <ul class="bl"><li>No certification despite AM support</li><li>No deals, no pipeline activity</li><li>Escalate to TL immediately</li><li>Issue 30-day partnership closure notice</li></ul>
+      </div>
+    </div>
+  </div>
+
+</div></div>
+
+<!-- ═══ ONBOARDING ═══ -->
+<div id="screen-onboarding" class="scr"><div class="con">
+  <div class="sh">
+    <div class="ey">Phase 1: Days 0 to 90</div>
+    <h1>Partner onboarding journey</h1>
+    <p>This is where partners are won or lost, long before any pipeline exists. The Partner Roadmap has 6 stages; your job is to walk through them together.</p>
+  </div>
+
+  <div class="co co-r">
+    <div class="co-lbl">⚠ Most common failure mode</div>
+    <p>Partner signs → gets a welcome email → hears nothing for two weeks → already disengaging by week three. Onboarding has the highest drop-off rate of any stage, almost always because the AM treated it as administrative instead of relational.</p>
+  </div>
+
+  <div class="jtrack">
+    <div class="jstage"><div class="jh" style="background:#4A3F4F"><div class="jq">Stage 1</div><div class="jl">Initial Setup</div></div><div class="jb"><ul><li>Watch onboarding video</li><li>Submit logo, URL, descriptions</li><li>Review welcome resources</li><li>Schedule first AM meeting</li></ul></div><div class="jam">AM: send resources, confirm receipt, book meeting ≤ 5 days</div></div>
+    <div class="jstage"><div class="jh" style="background:var(--blu)"><div class="jq">Stage 2</div><div class="jl">Partner Onboarding</div></div><div class="jb"><ul><li>1-hour strategic session with AM</li><li>Portal access confirmed</li><li>Commissions contact shared</li><li>First test opportunity created</li></ul></div><div class="jam">AM: run 3-step introduction (below)</div></div>
+    <div class="jstage"><div class="jh" style="background:var(--amb)"><div class="jq">Stage 3</div><div class="jl">Product Knowledge</div></div><div class="jb"><ul><li>Getting Started e-learning</li><li>PLO or self-learning guide</li><li>Certification deadline set</li></ul></div><div class="jam">AM: decide PLO vs self-learning (Profiles tab)</div></div>
+    <div class="jstage"><div class="jh" style="background:#E05B3A"><div class="jq">Stage 4</div><div class="jl">Massive Trainings</div></div><div class="jb"><ul><li>Qualification & Pre-sales</li><li>Implementation Methodologies</li><li>Negotiation Strategies</li><li>Hosting, Security & Privacy</li></ul></div><div class="jam">AM: connect to Partner Services team</div></div>
+    <div class="jstage"><div class="jh" style="background:var(--tel)"><div class="jq">Stage 5</div><div class="jl">Business Planning</div></div><div class="jb"><ul><li>Define objectives & ICP</li><li>Build funnel & lead strategy</li><li>Cost, pricing & offer structure</li><li>One-Pager created</li></ul></div><div class="jam">AM: run professionalization workshop</div></div>
+    <div class="jstage"><div class="jh" style="background:var(--grn)"><div class="jq">Stage 6</div><div class="jl">Marketing Foundations</div></div><div class="jb"><ul><li>Unlocks after Stage 5 complete</li><li>Marketing for Partners training</li><li>Partner page fully published</li><li>First campaign launched</li></ul></div><div class="jam">AM: celebrate: this is activation</div></div>
+  </div>
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:14px">The 3-step introduction (first real meeting)</h2>
+  <div class="tl">
+    <div class="tli">
+      <div class="tld" style="background:var(--blu)"></div>
+      <div class="tlh"><span class="badge bb">Step 1</span><h3>Alignment & Introduction</h3></div>
+      <ul class="bl" style="margin-bottom:8px">
+        <li>Partner must watch the onboarding video before this call: if they haven't, remind them</li>
+        <li>Set expectations on how to monetize their expertise within the Odoo ecosystem</li>
+        <li>Your energy sets the tone: make them feel this was the right decision</li>
+      </ul>
+    </div>
+    <div class="tli">
+      <div class="tld" style="background:var(--p)"></div>
+      <div class="tlh"><span class="badge bp">Step 2</span><h3>Visibility & Branding</h3></div>
+      <ul class="bl" style="margin-bottom:8px">
+        <li>Collect: logo, website URL, short + long descriptions (country-specific value proposition)</li>
+        <li>Help them write the description: don't let them write generic fluff on their own</li>
+        <li>Ask: "Who is your ideal customer and what problem do you solve?": that <em>is</em> the description</li>
+      </ul>
+      <div class="co co-t" style="margin:8px 0 0">
+        <div class="co-lbl">💡 Treat the partner page like a sales asset</div>
+        <p>A well-written partner page drives real inbound leads. Your 15 minutes helping them write it has more commercial impact than most meetings.</p>
+      </div>
+    </div>
+    <div class="tli">
+      <div class="tld" style="background:var(--grn)"></div>
+      <div class="tlh"><span class="badge bg">Step 3</span><h3>Strategic Session (20–30 min)</h3></div>
+      <div class="g2" style="margin-top:8px">
+        <div class="csm"><h3 style="margin-bottom:6px;font-size:13px">Cover in this meeting</h3><ul class="bl"><li>Business model and delivery style</li><li>Growth priorities for next 12 months</li><li>Team expansion plans</li><li>Run Qualification 360° (see below)</li></ul></div>
+        <div class="csm"><h3 style="margin-bottom:6px;font-size:13px">End this meeting with</h3><ul class="bl"><li>Best-fit AM assigned for their profile</li><li>PLO vs. self-learning path decided</li><li>Next meeting date confirmed before hanging up</li><li>Summary email sent within 24 hours</li></ul></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:12px">Onboarding KPIs</h2>
+  <table class="ktbl">
+    <tr><th>Metric</th><th>Target</th><th>Why it matters</th></tr>
+    <tr><td>First AM meeting after signature</td><td class="kv">≤ 5 business days</td><td>Every day of silence signals they made the wrong choice</td></tr>
+    <tr><td>Partner page published</td><td class="kv">Within 2 weeks</td><td>Visibility = motivation. Partners on the directory stay engaged</td></tr>
+    <tr><td>PLO enrolled or self-learning started</td><td class="kv">Within 30 days</td><td>Product knowledge is the #1 blocker for the first deal</td></tr>
+    <tr><td>Certification goal set</td><td class="kv">By Stage 3</td><td>A shared milestone, not a suggestion</td></tr>
+    <tr><td>Professionalization workshop done</td><td class="kv">Stage 5</td><td>Partners without income goals drift</td></tr>
+  </table>
+
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:12px">Partner Qualification 360°</h2>
+  <p style="margin-bottom:14px">Run this in the first 1–2 strategic sessions. The answers tell you how much to invest and what path to assign. Only apply the matrix after 6–9 months of data.</p>
+  <div class="g3">
+    <div class="csm"><div class="ey">Block 1</div><h3 style="margin-bottom:6px">Quick Profiling</h3><ul class="bl"><li>Years of ERP / software experience</li><li>Is Odoo their star product or a side project?</li><li>Previous ERP background (SAP, NetSuite…)</li></ul></div>
+    <div class="csm"><div class="ey">Block 2</div><h3 style="margin-bottom:6px">Structure & Commitment</h3><ul class="bl"><li>How many people are 100% dedicated to Odoo?</li><li>Is the founder personally involved?</li><li>Do they have a hiring plan?</li></ul></div>
+    <div class="csm"><div class="ey">Block 3</div><h3 style="margin-bottom:6px">Commercial Capacity</h3><ul class="bl"><li>Active pipeline and current close rate</li><li>Do they have a defined ICP?</li><li>How are they generating leads today?</li></ul></div>
+    <div class="csm"><div class="ey">Block 4</div><h3 style="margin-bottom:6px">Technical Ability</h3><ul class="bl"><li>Certified consultants: how many, which modules?</li><li>Multi-module or single-app?</li><li>Using Odoo.sh for DevOps?</li></ul></div>
+    <div class="csm"><div class="ey">Block 5</div><h3 style="margin-bottom:6px">Methodology</h3><ul class="bl"><li>Project style: Agile, informal, or waterfall?</li><li>Average implementation timeline</li><li>Have they done a project post-mortem?</li></ul></div>
+  </div>
+
+</div></div>
+
+<!-- ═══ PROFILES ═══ -->
+<div id="screen-profiles" class="scr"><div class="con">
+  <div class="sh">
+    <h1>Partner profile playbooks</h1>
+    <p>Identify the profile first. That tells you the primary blocker. The blocker tells you the playbook. Select a profile below.</p>
+  </div>
+
+  <div class="pgrid" style="margin-bottom:4px">
+    <div class="pcard" id="pc-small" onclick="selP('small')">
+      <div class="pcbar" style="background:var(--blu)"></div>
+      <div class="pchead"><h3>👥 Small team / One-man show</h3><p>1–3 people, founder, spouse, or works for other partners</p><div style="margin-top:7px"><span class="badge bb">Functional</span> <span class="badge bgr">Commercial</span></div></div>
+    </div>
+    <div class="pcard" id="pc-nomoney" onclick="selP('nomoney')">
+      <div class="pcbar" style="background:var(--amb)"></div>
+      <div class="pchead"><h3>💸 No budget</h3><p>Cannot spend on marketing, hiring, or Odoo services</p><div style="margin-top:7px"><span class="badge ba">Commercial</span></div></div>
+    </div>
+    <div class="pcard" id="pc-notded" onclick="selP('notded')">
+      <div class="pcbar" style="background:var(--pl)"></div>
+      <div class="pchead"><h3>⚡ Not dedicated to Odoo</h3><p>Sells other solutions, has another job, no Odoo team</p><div style="margin-top:7px"><span class="badge bp">Commercial</span> <span class="badge bgr">Dev</span></div></div>
+    </div>
+    <div class="pcard" id="pc-community" onclick="selP('community')">
+      <div class="pcbar" style="background:var(--red)"></div>
+      <div class="pchead"><h3>🌐 Sells Odoo Community</h3><p>Using partnership for visibility, GitHub access, or app sales</p><div style="margin-top:7px"><span class="badge br">Commercial</span></div></div>
+    </div>
+    <div class="pcard" id="pc-endcust" onclick="selP('endcust')">
+      <div class="pcbar" style="background:var(--red)"></div>
+      <div class="pchead"><h3>🏢 End customer profile</h3><p>Doing their own implementation, won't add external customers</p><div style="margin-top:7px"><span class="badge br">Commercial</span></div></div>
+    </div>
+    <div class="pcard" id="pc-inactive" onclick="selP('inactive')">
+      <div class="pcbar" style="background:var(--gd)"></div>
+      <div class="pchead"><h3>😴 Not committed / Inactive</h3><p>Unresponsive, not aligned, won't implement for others</p><div style="margin-top:7px"><span class="badge bgr">Commercial</span> <span class="badge bgr">Functional</span></div></div>
+    </div>
+  </div>
+
+  <div id="pb-small" class="pbook"><div class="card">
+    <h2 style="font-size:17px;margin-bottom:6px">👥 Small team / One-man show</h2>
+    <div class="pnote">As long as they are committed, invest the time: many top Odoo partners started exactly this way. If they know Odoo or come from another ERP, treat them as high potential from day one.</div>
+    <div class="slist">
+      <div class="si"><div class="snum">1</div><div class="sb"><strong>Quick wins first</strong><p>Bring small clients from the pipeline. Fast results = motivation to hire and grow. Don't wait for them to find their own first deal.</p></div></div>
+      <div class="si"><div class="snum">2</div><div class="sb"><strong>Easy-start packages</strong><p>Create curated app bundles for common use cases. Lower complexity of the first implementation to build confidence.</p></div></div>
+      <div class="si"><div class="snum">3</div><div class="sb"><strong>Connect with the partner network</strong><p>Introduce them to established partners. Enable subcontracting so they can take on projects without hiring immediately.</p></div></div>
+      <div class="si"><div class="snum">4</div><div class="sb"><strong>Build references fast</strong><p>Add each win to their partner page. Activate the referral program with each new customer: small wins compound quickly.</p></div></div>
+      <div class="si"><div class="snum">5</div><div class="sb"><strong>Hiring roadmap when ready</strong><p>Run the math: "If you hire a junior at $X and they close one extra project/month, what does that do to your margin?" Numbers remove fear. Then map exactly which certs the hire needs for Silver.</p></div></div>
+      <div class="si"><div class="snum">6</div><div class="sb"><strong>Professionalization workshop</strong><p>How much do you want to earn? Work backwards to number of projects, team size, and timeline. Give them a number to chase.</p></div></div>
+    </div>
+    <div class="kpills"><span class="badge bg">1 deal in 90 days</span><span class="badge bg">1 reference added</span><span class="badge bg">Cert in 3 months</span><span class="badge bg">$1,950 ROI recovered</span></div>
+  </div></div>
+
+  <div id="pb-nomoney" class="pbook"><div class="card">
+    <h2 style="font-size:17px;margin-bottom:6px">💸 No budget</h2>
+    <div class="pnote">Time-rich, cash-poor. There are always free levers: redirect their energy from spending to doing.</div>
+    <div class="g3" style="margin-bottom:18px">
+      <div class="csm" style="border-top:3px solid var(--amb)">
+        <strong style="font-size:12.5px;color:var(--at);display:block;margin-bottom:7px">No marketing budget</strong>
+        <ul class="bl"><li>Optimize partner page keywords + description</li><li>Complete references and case studies</li><li>Social media + email marketing (free)</li><li>Joint referral programs with customers</li><li>Networking events: guerrilla approach</li><li>Webinars, talks, blogs, AI content</li></ul>
+      </div>
+      <div class="csm" style="border-top:3px solid var(--p)">
+        <strong style="font-size:12.5px;color:var(--p);display:block;margin-bottom:7px">Cannot hire</strong>
+        <ul class="bl"><li>Know your fixed costs first</li><li>Start with 1 freelancer per project</li><li>Show demand growth analysis</li><li>Subcontract via partner network</li><li>Acknowledge subcontracting risks</li></ul>
+      </div>
+      <div class="csm" style="border-top:3px solid var(--blu)">
+        <strong style="font-size:12.5px;color:var(--bt);display:block;margin-bottom:7px">Cannot buy Odoo services</strong>
+        <ul class="bl"><li>AM leads first demos / pre-sales</li><li>Conditional sale: commission → Success Pack</li><li>Find mentor partner for first project</li><li>Share PLO cost with another partner</li><li>Send self-learning guide (15-day curriculum)</li></ul>
+      </div>
+    </div>
+    <div class="kpills"><span class="badge bg">Partner page 100% complete</span><span class="badge bg">1 MKT action in 30 days</span><span class="badge bg">First project self-funded</span></div>
+  </div></div>
+
+  <div id="pb-notded" class="pbook"><div class="card">
+    <h2 style="font-size:17px;margin-bottom:6px">⚡ Not dedicated to Odoo</h2>
+    <div class="pnote">Until they see the revenue potential, they won't change. Show them the math first: make the value undeniable before asking for commitment.</div>
+    <div class="slist">
+      <div class="si"><div class="snum">1</div><div class="sb"><strong>Commission simulator</strong><p>Show exactly how much they earn selling Enterprise vs their current stack. Make the numbers impossible to ignore.</p></div></div>
+      <div class="si"><div class="snum">2</div><div class="sb"><strong>Competitive analysis</strong><p>Run a live comparison: Odoo vs their current solutions. Use the OC vs OE matrix. Make the TCO argument concrete.</p></div></div>
+      <div class="si"><div class="snum">3</div><div class="sb"><strong>Cross-sell angle</strong><p>Odoo doesn't have to replace their existing portfolio: it can complement it. Find integration opportunities that reduce friction.</p></div></div>
+      <div class="si"><div class="snum">4</div><div class="sb"><strong>Demo Odoo.sh</strong><p>Easy deployment + hosting commission. Reduce the technical anxiety of switching from what they know.</p></div></div>
+      <div class="si"><div class="snum">5</div><div class="sb"><strong>Set a 3-month commitment trial</strong><p>Specific goals, clear deadline. Evaluate at end: progress or close. Don't leave this open-ended.</p></div></div>
+    </div>
+    <div class="kpills"><span class="badge bg">Commitment trial agreed</span><span class="badge bg">1 Odoo deal in 90 days</span><span class="badge bg">Commission sim completed</span></div>
+  </div></div>
+
+  <div id="pb-community" class="pbook"><div class="card">
+    <h2 style="font-size:17px;margin-bottom:6px">🌐 Sells Odoo Community</h2>
+    <div class="pnote">Partnership contract prohibits moving customers to OC. Unpublishing from the partner page is a valid and effective lever: visibility is the main value-driver for community partners.</div>
+    <div class="slist">
+      <div class="si"><div class="snum">1</div><div class="sb"><strong>OC vs OE matrix</strong><p>Present the real long-term cost of community: technical debt, upgrade costs, lack of support. Make it a cost analysis, not a moral argument.</p></div></div>
+      <div class="si"><div class="snum">2</div><div class="sb"><strong>Commission simulator</strong><p>Show the commissions they're leaving on the table by not selling Enterprise. Concrete and personal.</p></div></div>
+      <div class="si"><div class="snum">3</div><div class="sb"><strong>Partner testimonials</strong><p>Share stories of partners who made the switch (e.g. Konos). Peer validation is more powerful than anything you say.</p></div></div>
+      <div class="si"><div class="snum">4</div><div class="sb"><strong>Odoo.sh argument</strong><p>Easy deployment, great UX, hosting commissions. Being a good service provider is easier with OE.</p></div></div>
+      <div class="si"><div class="snum">5</div><div class="sb"><strong>30-day notice if not aligned</strong><p>Send the notice, then unpublish. Removing visibility is the most effective lever you have with this profile.</p></div></div>
+    </div>
+    <div class="kpills"><span class="badge bg">Written OE commitment</span><span class="badge bg">No OC pipeline in 30 days</span><span class="badge br">Unpublish if not aligned</span></div>
+  </div></div>
+
+  <div id="pb-endcust" class="pbook"><div class="card">
+    <h2 style="font-size:17px;margin-bottom:6px">🏢 End customer profile</h2>
+    <div class="pnote">Own implementation does not count toward "new users sold." Set this expectation from day one: it's written into the partnership requirements.</div>
+    <div class="slist">
+      <div class="si"><div class="snum">1</div><div class="sb"><strong>Use the partnership requirements</strong><p>Clearly state: own implementation doesn't count. Minimum 2 external customers within 6 months of partnership start.</p></div></div>
+      <div class="si"><div class="snum">2</div><div class="sb"><strong>Referral if they cannot implement</strong><p>If they can't serve other customers, ask for referrals. Assign a service partner. They get credit, you get the deal.</p></div></div>
+      <div class="si"><div class="snum">3</div><div class="sb"><strong>No renewal without external deals</strong><p>Partners need external wins. No pipeline = no renewal. Make this non-negotiable from the first conversation.</p></div></div>
+      <div class="si"><div class="snum">4</div><div class="sb"><strong>Connect with a mentor partner</strong><p>If genuinely interested in growing, pair them with a mentor partner who can show them how to sell and deliver for others.</p></div></div>
+    </div>
+    <div class="kpills"><span class="badge bg">2 external customers / 6 months</span><span class="badge br">No renewal without external deals</span></div>
+  </div></div>
+
+  <div id="pb-inactive" class="pbook"><div class="card">
+    <h2 style="font-size:17px;margin-bottom:6px">😴 Not committed / Inactive</h2>
+    <div class="pnote">Don't invest heavily if they're not meeting you halfway. Make the economic case first. If no movement in 14 days: escalate.</div>
+    <div class="slist">
+      <div class="si"><div class="snum">1</div><div class="sb"><strong>Do the math</strong><p>Show exactly how much the partner can earn with 2, 5, 10 customers/year. Make the opportunity cost of inaction tangible and specific.</p></div></div>
+      <div class="si"><div class="snum">2</div><div class="sb"><strong>Hands-on training, not theory</strong><p>Build confidence with practical sessions: not slide decks. Partners need to feel capable before they'll commit.</p></div></div>
+      <div class="si"><div class="snum">3</div><div class="sb"><strong>Emotional connection</strong><p>Share content beyond deals via WhatsApp or email: Odoo community stories, industry trends, partner wins. Build the relationship before demanding action.</p></div></div>
+      <div class="si"><div class="snum">4</div><div class="sb"><strong>Commitment plan with hard deadline</strong><p>Set clear expectations in writing. No response in 14 days → escalate to TL. Still inactive → 30-day notice.</p></div></div>
+    </div>
+    <div class="kpills"><span class="badge ba">Response within 48 hrs</span><span class="badge ba">Commitment plan signed</span><span class="badge br">30-day notice if unresponsive</span></div>
+  </div></div>
+
+</div></div>
+
+<!-- ═══ 90-DAY PLAN ═══ -->
+<!-- ═══ AM MEETING ═══ -->
+<!-- ═══ KPIs ═══ -->
+<div id="screen-kpis" class="scr"><div class="con">
+  <div class="sh">
+    <h1>Partner KPIs &amp; success metrics</h1>
+    <p>A data-driven channel requires measurable outcomes at every stage: partner behavior and AM behavior. Both matter.</p>
+  </div>
+
+  <div class="g4" style="margin-bottom:24px">
+    <div class="met"><div class="val">3 mo</div><div class="lbl">Cert deadline</div></div>
+    <div class="met"><div class="val">$1,950</div><div class="lbl">Year-1 ROI target</div></div>
+    <div class="met"><div class="val">1 deal</div><div class="lbl">90-day goal</div></div>
+    <div class="met"><div class="val">Biweekly</div><div class="lbl">Meeting cadence</div></div>
+  </div>
+
+  <div class="g3" style="margin-bottom:20px">
+    <div>
+      <div style="padding:11px 14px;border-radius:var(--r) var(--r) 0 0;background:var(--blu);color:#fff;font-size:13px;font-weight:700;text-align:center">Activation KPIs</div>
+      <div style="border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden">
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">Certification</span><span class="kv" style="color:var(--blu)">≤ 3 months</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Investment ROI</span><span class="kv" style="color:var(--blu)">≥ $1,950 yr 1</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">First deal</span><span class="kv" style="color:var(--blu)">By Day 90</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">New users / quarter</span><span class="kv" style="color:var(--blu)">≥ 10</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">MKT activation</span><span class="kv" style="color:var(--blu)">≥ 1 in 30d</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Referrals sourced</span><span class="kv" style="color:var(--blu)">≥ 2 in 60d</span></div>
+      </div>
+    </div>
+    <div>
+      <div style="padding:11px 14px;border-radius:var(--r) var(--r) 0 0;background:var(--p);color:#fff;font-size:13px;font-weight:700;text-align:center">Retention KPIs</div>
+      <div style="border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden">
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">Meeting cadence</span><span class="kv">Biweekly</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Partner response time</span><span class="kv">&lt; 48 hours</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">Partner page complete</span><span class="kv">100%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">References published</span><span class="kv">≥ 1</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">Commitment plan</span><span class="kv">Signed</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Escalation trigger</span><span class="kv" style="color:var(--red)">14d silence</span></div>
+      </div>
+    </div>
+    <div>
+      <div style="padding:11px 14px;border-radius:var(--r) var(--r) 0 0;background:var(--grn);color:#fff;font-size:13px;font-weight:700;text-align:center">Growth KPIs</div>
+      <div style="border:1px solid var(--bdr);border-top:none;border-radius:0 0 var(--r) var(--r);overflow:hidden">
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">Tier progression</span><span class="kv" style="color:var(--grn)">Silver yr 1</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Revenue growth QoQ</span><span class="kv" style="color:var(--grn)">+20%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">Own pipeline deals</span><span class="kv" style="color:var(--grn)">≥ 50%</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr);background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Team size growth</span><span class="kv" style="color:var(--grn)">+1 in yr 1</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--bdr)"><span style="font-size:13px;color:var(--tm)">OE ratio</span><span class="kv" style="color:var(--grn)">100% Enterprise</span></div>
+        <div style="display:flex;justify-content:space-between;padding:10px 14px;background:var(--pxs)"><span style="font-size:13px;color:var(--tm)">Channel KPI review</span><span class="kv" style="color:var(--grn)">Quarterly</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:12px">AM behavior KPIs: track these too</h2>
+  <p style="margin-bottom:14px">Partner outcomes are the result. AM behavior is the cause. Both need to be measured.</p>
+  <table class="ktbl">
+    <tr><th>AM Behavior Metric</th><th>Target</th><th>Why it matters</th></tr>
+    <tr><td>Summary email sent after each meeting</td><td class="kv">100% · within 24h</td><td>If it doesn't exist in writing, it didn't happen</td></tr>
+    <tr><td>Next date confirmed in-meeting</td><td class="kv">100% of meetings</td><td>Leaving without a next date = losing cadence control</td></tr>
+    <tr><td>Insight delivered per meeting</td><td class="kv">Every meeting</td><td>This is what makes the meeting worth the partner's hour</td></tr>
+    <tr><td>AM to-dos completed before next meeting</td><td class="kv">100%</td><td>You cannot ask for partner accountability without modeling it</td></tr>
+    <tr><td>Pre-meeting reminders sent</td><td class="kv">1 week + 2 days prior</td><td>Partners who receive reminders show up prepared</td></tr>
+    <tr><td>Response to partner silence</td><td class="kv">Within 7 days</td><td>Early intervention beats recovering a partner gone 30 days</td></tr>
+    <tr><td>TL escalation at 14 days silence</td><td class="kv">Every time</td><td>The 14-day rule is your safety net: enforce it without exception</td></tr>
+    <tr><td>Meeting quality self-rating</td><td class="kv">≥ 4/5</td><td>Honest self-assessment is how AMs improve. 97.4% partner satisfaction is the benchmark.</td></tr>
+  </table>
+
+</div></div>
+
+<!-- ═══ ROADMAP ═══ -->
+<div id="screen-roadmap" class="scr"><div class="con">
+  <div class="sh">
+    <h1>Partner activation roadmap</h1>
+    <p>From initial diagnosis to scalable, data-driven channel impact. Five phases: each with a clear entry signal, AM actions, and an exit gate.</p>
+  </div>
+
+  <div class="card" style="padding:26px 28px">
+    <div class="rphase">
+      <div class="rdot" style="background:var(--blu)"></div>
+      <div class="rph-head"><h3>Phase 1: Diagnose</h3><span class="badge bb">Week 1</span></div>
+      <div class="ritems">
+        <div class="ri">Run Partner Qualification 360° across 5 blocks (profiling, structure, commercial, technical, methodology)</div>
+        <div class="ri">For new partners: onboarding mode. For 6–9 month partners: place in Q.I–Q.IV matrix</div>
+        <div class="ri">Identify partner profile type and primary blocker (commercial / functional / development)</div>
+        <div class="ri">Assign to Elite, Focus, or Niche track based on 360° output</div>
+      </div>
+    </div>
+    <div class="rphase">
+      <div class="rdot" style="background:var(--p)"></div>
+      <div class="rph-head"><h3>Phase 2: Prescribe</h3><span class="badge bp">Week 1–2</span></div>
+      <div class="ritems">
+        <div class="ri">Select the right profile playbook and apply immediately: don't wait</div>
+        <div class="ri">Set commitment plan: 10 users, 1 cert, 2 leads, clear deadline</div>
+        <div class="ri">Decide PLO vs. self-learning path. Send guide with follow-up at day 15 if self-learning</div>
+        <div class="ri">Run professionalization workshop: income goals → business plan → milestones</div>
+      </div>
+    </div>
+    <div class="rphase">
+      <div class="rdot" style="background:var(--amb)"></div>
+      <div class="rph-head"><h3>Phase 3: Activate</h3><span class="badge ba">Days 1–90</span></div>
+      <div class="ritems">
+        <div class="ri">Execute 90-day plan for Q.IV: foundation → pipeline → conversion</div>
+        <div class="ri">Co-sell the first deal. Role-play the demo. Bring the first lead. Shadow close: don't replace close</div>
+        <div class="ri">Unblock issues: Q&A service, mentor partner connection, PLO, Implementation Support</div>
+        <div class="ri">Biweekly check-ins with structured agenda. Track: cert, deal, MKT action, referrals</div>
+        <div class="ri">Escalate to TL if no response within 14 days</div>
+      </div>
+    </div>
+    <div class="rphase">
+      <div class="rdot" style="background:var(--grn)"></div>
+      <div class="rph-head"><h3>Phase 4: Validate</h3><span class="badge bg">Day 90</span></div>
+      <div class="ritems">
+        <div class="ri ok">Cert ✓ · First deal ✓ · $1,950 ROI on track ✓ → Move to Q.II growth track. Silver/Gold path begins.</div>
+        <div class="ri ng">Criteria not met → Escalate to TL. Issue 30-day closure notice. Move to Q.III protocol.</div>
+        <div class="ri">Document learnings regardless of outcome: what worked, what didn't, what to do differently</div>
+      </div>
+    </div>
+    <div class="rphase" style="padding-bottom:0;border-left:3px solid transparent">
+      <div class="rdot" style="background:var(--grn)"></div>
+      <div class="rph-head"><h3>Phase 5: Scale</h3><span class="badge bg">Year 1+</span></div>
+      <div class="ritems">
+        <div class="ri ok">Q.II partners: biweekly syncs, GTM expansion, MKT investment, hiring roadmap, Silver/Gold targets</div>
+        <div class="ri ok">Q.I partners: optimize delivery capacity, evaluate subcontracting, validate revenue repeatability</div>
+        <div class="ri ok">Channel KPIs reviewed quarterly: activation rate, retention rate, revenue per partner</div>
+        <div class="ri ok">AM KPIs reviewed alongside partner KPIs: behavior drives outcomes</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px;border-left:4px solid var(--p);background:var(--ps)">
+    <h3 style="font-size:14px;margin-bottom:8px;color:var(--p)">🎯 The data-driven channel principle</h3>
+    <p style="font-size:13.5px;line-height:1.7">Every AM action should map to one of three measurable outcomes: <strong>activation</strong>, <strong>retention</strong>, or <strong>growth</strong>. Partners are not managed: they are developed. The AM who treats every meeting as a strategic consulting session will outperform the AM who treats it as a check-in, every single time.</p>
+  </div>
+
+</div></div>
+
+<!-- ═══ PARTNER SERVICES ═══ -->
+<div id="screen-services" class="scr"><div class="con">
+  <div class="sh">
+    <div class="ey">Functional & technical unblocking: know what exists and when to use it</div>
+    <h1>Partner Services</h1>
+    <p>Your partners won't ask for what they don't know about. These are the services you can deploy at each stage: from first PLO to performance missions. The AM's job is to prescribe the right service at the right moment.</p>
+  </div>
+
+  <div class="co co-p" style="margin-bottom:16px">
+    <div class="co-lbl">Core principle</div>
+    <p>"We are not implementing for the partner. We guide the partner instead." Every service here builds their capability: not a shortcut around it. Partner Packs are not for outsourcing projects to Odoo.</p>
+  </div>
+
+  <div class="co co-r" style="margin-bottom:22px">
+    <div class="co-lbl">⚠ Before selling a Partner Pack — ask yourself this</div>
+    <p>Will this actually help my partner grow and become more capable? Or am I selling them a shortcut they'll use to avoid doing the work themselves? Partner Packs are a training and guidance tool. If the partner's expectation is that Odoo will implement <em>for</em> them, that conversation needs to happen before any pack is sold. Set the expectation clearly or don't sell it.</p>
+  </div>
+
+  <h2 style="margin-bottom:6px">PLO vs. Self-learning: how to decide</h2>
+  <p style="margin-bottom:14px">This is one of the most important recommendations you make in the first 30 days.</p>
+  <div class="g2" style="margin-bottom:24px">
+    <div class="card" style="border-top:3px solid var(--p)">
+      <h3 style="margin-bottom:8px">🎓 Partner Bootcamp (PLO)</h3>
+      <span class="badge bp" style="margin-bottom:10px;display:inline-block">Recommended when budget allows</span>
+      <ul class="bl" style="margin-bottom:10px">
+        <li><strong>Classic:</strong> 7 weeks · 1 daily call + 2–3h of activities</li>
+        <li><strong>Intensive:</strong> 3 weeks · 3 daily calls + 4h activities (full dedication required)</li>
+        <li>Covers: methodology, functional depth, technico-functional, best practices</li>
+        <li>Starts every 2nd and 4th Monday of the month</li>
+        <li><strong>Best for:</strong> new partners serious about building a real practice; new hires at Silver/Gold partners</li>
+      </ul>
+      <div class="co co-t" style="margin:0"><div class="co-lbl">⚠ Timing</div><p>Don't promise a start date until the task is assigned. Check with Partner Services first.</p></div>
+    </div>
+    <div class="card" style="border-top:3px solid var(--amb)">
+      <h3 style="margin-bottom:8px">📚 Structured Self-learning Guide</h3>
+      <span class="badge ba" style="margin-bottom:10px;display:inline-block">When partner cannot afford PLO</span>
+      <ul class="bl" style="margin-bottom:10px">
+        <li>15-day structured curriculum covering all core Odoo apps</li>
+        <li>Two full business cases: <strong>Airproof</strong> (manufacturing) and <strong>Tecpro</strong> (service + subscriptions)</li>
+        <li>Timeline: 15 days to 6 months depending on daily dedication</li>
+        <li><strong>Best for:</strong> committed partners who can't invest in PLO yet</li>
+      </ul>
+      <div class="co co-r" style="margin:0"><div class="co-lbl">⚠ How to introduce it</div><p>Don't just forward the link. Say: "This replaces PLO for now. The curve is 100% on you. I'll check in at day 15." Then actually do it.</p></div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <h3 style="margin-bottom:14px;color:var(--bt)">🆕 For new partners</h3>
+  <div class="g3" style="margin-bottom:22px">
+    <div class="svc"><div class="svch" style="background:var(--bb)"><h3>Partner Bootcamp (PLO)</h3><div class="svct">Training · Service Pack 1</div></div><div class="svcb"><ul><li>Foundation skills + Odoo methodology</li><li>3-week intensive or 7-week classic</li><li>Group training with dedicated onboarder</li></ul><div class="svcw"><strong>Deploy when</strong>New partner with budget and commitment. Best single investment in first 90 days.</div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--ps)"><h3>Implementation Support</h3><div class="svct">Project Collaboration · Service Pack 3</div></div><div class="svcb"><ul><li>BSA guides partner through first real client project</li><li>Partner leads, Odoo supports, not outsourcing</li><li>Business analysis, phasing, scope alignment, MVP</li></ul><div class="svcw"><strong>Deploy when</strong>Partner has first project but lacks confidence. They own the outcome.</div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--tb)"><h3>Developers on Demand</h3><div class="svct">Technical · New Partner</div></div><div class="svcb"><ul><li>Expert Odoo devs for specific customizations</li><li>No internal dev team required</li><li>Instant capacity without hiring</li></ul><div class="svcw"><strong>Deploy when</strong>Partner wins a project with dev requirements they can't fulfill. One-time safety net, not a recurring crutch.</div></div></div>
+  </div>
+
+  <h3 style="margin-bottom:14px;color:var(--tt)">📈 For expanding & established partners</h3>
+  <div class="g3" style="margin-bottom:22px">
+    <div class="svc"><div class="svch" style="background:var(--tb)"><h3>MasterClasses</h3><div class="svct">Advanced Training · 2-week bootcamp</div></div><div class="svcb"><ul><li>Accounting, Supply Chain, MRP, HR, Payroll, eCommerce, POS</li><li>Monthly (AI, BI, Accounting, Supply Chain) + on-demand</li><li>Live instructor, group training</li></ul><div class="svcw"><strong>Deploy when</strong>Partner expanding into new vertical. Upskill existing consultants fast.</div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--ab)"><h3>Q&A / Partner Requests</h3><div class="svct">Functional + Technical · Service Pack 2</div></div><div class="svcb"><ul><li>BSA team solves implementation blockers</li><li>Functional: costing, Studio, inventory routes</li><li>Technical: performance, code issues · SLA: 2 days</li></ul><div class="svcw"><strong>Deploy when</strong>Partner blocked mid-implementation. Email: <strong>partnerus@mail.odoo.com</strong></div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--gb)"><h3>Technical Training</h3><div class="svct">Developer Enablement</div></div><div class="svcb"><ul><li>Architecture, Studio, Odoo.sh, QWeb, custom modules</li><li>Reduces technical debt, improves project margins</li><li>For devs and functional consultants with technical interest</li></ul><div class="svcw"><strong>Deploy when</strong>Partner's developer is creating technical debt.</div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--bb)"><h3>Presales & MMC Onboarding</h3><div class="svct">Commercial Enablement · Key Partners</div></div><div class="svcb"><ul><li>Better qualification, improved scoping, larger deals</li><li>Reduces project failures and overruns</li><li>Dedicated onboarder + e-learning</li></ul><div class="svcw"><strong>Deploy when</strong>Partner consistently loses deals at demo stage or scopes projects wrong.</div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--rb)"><h3>Upgrade Support</h3><div class="svct">Technical · Established Partner</div></div><div class="svcb"><ul><li>Modernize client databases safely</li><li>Reduce technical debt from customizations</li><li>Keep clients on latest Odoo version</li></ul><div class="svcw"><strong>Deploy when</strong>Partner has clients stuck on old versions or heavy customization debt.</div></div></div>
+    <div class="svc"><div class="svch" style="background:var(--ps)"><h3>Performance Missions</h3><div class="svct">Technical · Client Satisfaction</div></div><div class="svcb"><ul><li>Code review, performance diagnosis and resolution</li><li>Optimize speed as client data and users grow</li><li>Protects the partner-client relationship</li></ul><div class="svcw"><strong>Deploy when</strong>A client is complaining about speed. This is a retention tool as much as a technical one.</div></div></div>
+  </div>
+
+  <div class="div"></div>
+  <h3 style="margin-bottom:14px;color:var(--at)">🔗 Specialized programs</h3>
+  <div class="g3" style="margin-bottom:22px">
+    <div class="svc" style="grid-column:span 2">
+      <div class="svch" style="background:var(--ab)">
+        <h3>SPS Commerce EDI Implementation Program</h3>
+        <div class="svct">Retail Integration · 25 Success Pack hours · Powered by SPS Commerce</div>
+      </div>
+      <div class="svcb">
+        <p style="font-size:12.5px;color:var(--tm);margin-bottom:10px">Trains Odoo partners to implement complex retail integrations using the Odoo EDI Framework with SPS Commerce. Combines self-service digital assets with one-on-one BSA guidance. <strong>This is a training program — not an implementation pack. Your team leads the project.</strong></p>
+        <div class="g2" style="margin-bottom:10px">
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--at);margin-bottom:5px">15 hours (auto-activated by Odoo)</div>
+            <ul class="bl">
+              <li>Source code access (GitHub · v18 and v19)</li>
+              <li>Bug fixes on the base EDI module</li>
+              <li>SPS Commerce EDI Knowledge Base + training materials</li>
+            </ul>
+          </div>
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--at);margin-bottom:5px">10 hours (your BSA sessions)</div>
+            <ul class="bl">
+              <li>Kickoff call with EDI Product Experts</li>
+              <li>5 structured sessions: strategy, config, UAT, go-live</li>
+              <li>Scoped exclusively to EDI — partner leads all customer contact</li>
+            </ul>
+          </div>
+        </div>
+        <div style="background:var(--gl);border-radius:var(--rs);padding:9px 12px;margin-bottom:8px">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--at);margin-bottom:5px">3 integration paths</div>
+          <ul class="bl">
+            <li><strong>Path A — Buyer:</strong> partner's customer purchases from vendors via EDI (850/855/856/810)</li>
+            <li><strong>Path B — Supplier:</strong> partner's customer sells to retailers like Walmart or Costco (850/855/856/810/846)</li>
+            <li><strong>Path C — 3PL:</strong> warehouse automation (940 supported · 945 still in development — do not scope until released)</li>
+          </ul>
+        </div>
+        <div style="background:var(--rb);border-radius:var(--rs);padding:9px 12px;margin-bottom:10px">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rt);margin-bottom:4px">Technical requirements</div>
+          <p style="font-size:12px;color:var(--rt)">Odoo.sh or Self-Hosted only (SaaS not supported) · Odoo 18 or later · Active SPS Commerce contract required before implementation begins</p>
+        </div>
+        <div class="svcw">
+          <strong>Deploy when</strong>Partner has a retail client that needs to automate EDI transactions with buyers or suppliers. Contact <strong>partnerus@mail.odoo.com</strong> to request access. Your AM must confirm the 25-hour Success Pack purchase first.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="co co-r">
+    <div class="co-lbl">⚠ Critical rule</div>
+    <p>Partner Packs are not for outsourcing projects to Odoo. The partner is always responsible for project success. Odoo guides, teaches, and supports: but the partner leads. If a partner is using these services as a shortcut to avoid building their own capability, address that directly.</p>
+  </div>
+
+</div></div>
+<!-- ═══ END PARTNER SERVICES ═══ -->
+
+<!-- ═══ MEETING LIBRARY ═══ -->
+<div id="screen-meetings" class="scr"><div class="con">
+  <div class="sh">
+    <div class="ey">Every AM action should trace to revenue: directly or indirectly</div>
+    <h1>Meeting library</h1>
+    <p>These aren't check-ins. Each meeting has a specific revenue outcome. Pick the right one for where the partner is stuck, not just what's comfortable.</p>
+  </div>
+
+  <div class="ml-legend">
+    <div class="ml-pill ml-direct">⚡ Direct revenue</div>
+    <div class="ml-pill ml-indirect">🔁 Indirect revenue</div>
+    <div style="font-size:12.5px;color:var(--tl);align-self:center">Click any meeting to expand the full agenda</div>
+  </div>
+
+  <div class="div"></div>
+  <h2 style="margin-bottom:6px">The biweekly meeting: your core rhythm</h2>
+  <p style="margin-bottom:16px">Every partner relationship runs on this cadence. The structure below is what separates a meeting worth having from a status update that leads to ghosting.</p>
+
+  <div class="co co-p" style="margin-bottom:18px">
+    <div class="co-lbl">The shift</div>
+    <p>Stop asking <em>"What is your pipeline?"</em>: start asking <em>"What is the one bottleneck preventing you from doubling your implementations this quarter?"</em> That's the difference between a check-in and a strategic conversation.</p>
+  </div>
+
+  <div class="g2" style="margin-bottom:22px">
+    <div class="do-b">
+      <div class="lbl">✓ Meeting worth having</div>
+      <ul>
+        <li>Opens with a market insight specific to their niche</li>
+        <li>Asks the bottleneck question. Then actually helps solve it</li>
+        <li>Brings a benchmark, a lead, or a concrete tool</li>
+        <li>Reviews pipeline after delivering value, not before</li>
+        <li>Leaves with confirmed next date and written to-dos on both sides</li>
+      </ul>
+    </div>
+    <div class="wa-b">
+      <div class="lbl">⚠ How ghosting starts</div>
+      <ul>
+        <li>Opens with "How's the pipeline looking?"</li>
+        <li>Delivers an Odoo update nobody asked for</li>
+        <li>Ends with no clear next step or confirmed date</li>
+        <li>Partner gives two-sentence answers and disengages</li>
+        <li>They cancel the next meeting: then stop responding</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="g2" style="margin-bottom:24px">
+    <div class="card">
+      <h3 style="margin-bottom:13px">📋 Meeting agenda (45–60 min)</h3>
+      <div class="ag"><div class="at2">0–5 min</div><div class="atit">Check-in: their world, not the pipeline</div><div class="ad">One non-work question. Something personal you remembered. Care is a skill: partners don't forget the AM who actually listened.</div></div>
+      <div class="ag"><div class="at2">5–15 min</div><div class="atit">Insight you brought for them</div><div class="ad">One benchmark, market trend, or Odoo update specific to their niche. <strong>If you don't have this, reschedule.</strong></div></div>
+      <div class="ag"><div class="at2">15–35 min</div><div class="atit">The one bottleneck</div><div class="ad">"What's the one thing stopping you from doubling implementations this quarter?" Then help solve it. Be specific. Commit to an action.</div></div>
+      <div class="ag"><div class="at2">35–50 min</div><div class="atit">Pipeline (brief)</div><div class="ad">After you've delivered value. Which deals need help? Offer co-selling support for one specific deal.</div></div>
+      <div class="ag" style="border-left-color:var(--grn)"><div class="at2">50–60 min</div><div class="atit">Next agenda + to-dos</div><div class="ad">Confirm next date before hanging up. Name to-dos on both sides out loud. Get a verbal yes from both sides.</div></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px">🔁 The 8-step follow-up ritual</h3>
+      <div class="rit"><div class="rn">1</div><div class="rb2"><strong>Leave with a next meeting agenda</strong><p>Name the specific topics for the next call before hanging up.</p></div></div>
+      <div class="rit"><div class="rn">2</div><div class="rb2"><strong>Confirm the date before the call ends</strong><p>"Can we lock in Thursday the 24th at 10am?" Never leave without a confirmed date.</p></div></div>
+      <div class="rit"><div class="rn">3</div><div class="rb2"><strong>Name to-dos on both sides out loud</strong><p>"My side: X. Your side: Y. Does that sound right?" Get a verbal yes.</p></div></div>
+      <div class="rit"><div class="rn">4</div><div class="rb2"><strong>Send summary email within 24 hours</strong><p>What we covered + next steps with owner and date. Short: this is a commitment document.</p></div></div>
+      <div class="rit"><div class="rn">5</div><div class="rb2"><strong>Block time for your own to-dos</strong><p>Calendar task within 48 hours. Model the accountability you expect from them.</p></div></div>
+      <div class="rit"><div class="rn">6</div><div class="rb2"><strong>Remind them 1 week before</strong><p>"Here's what I'm bringing: [X]. Can you review [their to-do]?"</p></div></div>
+      <div class="rit"><div class="rn">7</div><div class="rb2"><strong>Remind them 2 days before</strong><p>Short, warm, specific. A human message: not a calendar ping.</p></div></div>
+      <div class="rit"><div class="rn">8</div><div class="rb2"><strong>Show genuine enthusiasm</strong><p>Find something real to be excited about. A partner who feels you're invested won't want to disappoint you.</p></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:22px">
+    <h3 style="margin-bottom:10px">📧 Summary email template</h3>
+    <div class="email">
+      <strong>Subject:</strong> Meeting recap + next steps: [Partner Name] · [Date]<br><br>
+      Hi [Name],<br><br>
+      Great talking today. Quick recap:<br><br>
+      <strong>What we covered:</strong> · [Topic 1] · [Topic 2] · [Topic 3]<br><br>
+      <strong>Your side:</strong> · [To-do #1] by [date] · [To-do #2] by [date]<br>
+      <strong>My side:</strong> · [Your to-do]: I'll have this to you by [date]<br><br>
+      We're meeting again on [confirmed date] at [time].<br><br>
+      Looking forward to it: [Your name]
+    </div>
+  </div>
+
+  <h3 style="margin-bottom:12px">When a partner goes quiet</h3>
+  <div class="g3" style="margin-bottom:24px">
+    <div class="csm" style="border-top:3px solid var(--amb)"><h3 style="margin-bottom:6px;color:var(--at)">Days 1–7</h3><ul class="bl"><li>Send one warm, low-pressure message</li><li>Share something relevant to their business: not "where are you?"</li><li>Give them an easy on-ramp back</li></ul></div>
+    <div class="csm" style="border-top:3px solid var(--amb)"><h3 style="margin-bottom:6px;color:var(--at)">Days 8–14</h3><ul class="bl"><li>More direct: "Noticed we haven't connected: wanted to check in"</li><li>"Is there something I can help you with right now?"</li><li>Name the silence without making it accusatory</li></ul></div>
+    <div class="csm" style="border-top:3px solid var(--red)"><h3 style="margin-bottom:6px;color:var(--rt)">Day 15+: escalate</h3><ul class="bl"><li>Escalate to TL immediately</li><li>Direct email with commitment plan and deadline</li><li>"I'd much rather solve what's blocking you: can we talk this week?"</li></ul></div>
+  </div>
+
+  <div class="div"></div>
+
+  <div class="co co-p" style="margin-bottom:20px">
+    <div class="co-lbl">The revenue lens</div>
+    <p><strong>Direct</strong> = AM is in the deal or building the pipeline machine: lead gen, cold calling, campaigns, website/SEO, client follow-up, upsells.<br><strong>Indirect</strong> = AM is building capacity, willingness, or skill: hiring, motivation, accountability, Odoo knowledge, expert connections. Revenue follows one step behind.</p>
+  </div>
+
+  <div class="ml-section-label">
+    <span class="ml-pill ml-direct" style="font-size:12px">⚡ Direct revenue meetings</span>
+    <span style="font-size:12.5px;color:var(--tl);margin-left:8px">AM is in the deal or building the pipeline machine</span>
+  </div>
+
+  <div class="mlg">
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">📋</div><div class="ml-info"><div class="ml-title">Pipeline builder session</div><div class="ml-sub">Turn "I need leads" into 3 concrete actions leaving the call · 45 min</div></div><div class="ml-tag ml-direct">Direct</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>List of 3–5 past customers who could refer</li><li>LinkedIn ICP profile for their vertical</li><li>One local event happening this month</li><li>Partner's current pipeline gap vs. quarterly goal</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>Their last 3 won deals: how did those leads come in?</li><li>List of current customers (even 5 names)</li><li>LinkedIn profile open on screen</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–10 min</span><span>Review the gap: "You need $X more this quarter. That's Y deals. Where are they coming from?" Make the number real and visible.</span></div>
+          <div class="ml-aitem"><span class="ml-time">10–25 min</span><span>Build the referral email together. Pick 3 customers. Write the email in the meeting: subject line, two sentences, one ask. Partner sends before the call ends.</span></div>
+          <div class="ml-aitem"><span class="ml-time">25–35 min</span><span>Build a LinkedIn outreach for their ICP. Draft the first message together. They send 5 connection requests before end of day.</span></div>
+          <div class="ml-aitem"><span class="ml-time">35–45 min</span><span>Assign one event this month. Confirm they'll attend. Write the follow-up message they'll send to people they meet there.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner leaves with 3 things sent or scheduled: not to-dos. Actual sends.</div>
+        <div class="co co-r" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">⚠ Don't do this</div><p>Don't end with "you should do more marketing." Leave with a date, a name, and a sent message. Anything else is just a conversation.</p></div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🎭</div><div class="ml-info"><div class="ml-title">Live pitch clinic</div><div class="ml-sub">Role-play a real prospect before the real call · 45 min</div></div><div class="ml-tag ml-direct">Direct</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>The 5 most common objections in their vertical</li><li>A strong discovery question framework</li><li>A deal they've seen won in similar context</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>One real prospect they're struggling with: name, industry, pain, stage</li><li>Their current demo script or pitch deck</li><li>The objection that keeps killing their deals</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–10 min</span><span>Partner briefs you on the prospect. You ask: what do they want, what are they afraid of, what does their current solution look like?</span></div>
+          <div class="ml-aitem"><span class="ml-time">10–30 min</span><span>Role-play the discovery call or demo. You play the difficult prospect. Raise the real objection. Let them struggle, then coach through it.</span></div>
+          <div class="ml-aitem"><span class="ml-time">30–40 min</span><span>Debrief: what landed, what didn't. Rewrite the 2–3 weakest moments together. Partner writes the improved version, not you.</span></div>
+          <div class="ml-aitem"><span class="ml-time">40–45 min</span><span>Set the real call date. Offer to join silently if needed: but the goal is they go alone.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner handles their toughest objection with confidence. They close the deal without you on the real call.</div>
+        <div class="co co-t" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">💡 Shadow closer rule</div><p>If you join the real call, you support: you don't close. If you close it for them, you've created dependency, not capability.</p></div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🚀</div><div class="ml-info"><div class="ml-title">Campaign sprint</div><div class="ml-sub">Build one complete MKT action in 30 minutes: leave with something ready to send</div></div><div class="ml-tag ml-direct">Direct</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>One format suited to their budget: webinar invite, LinkedIn series, cold email, referral ask</li><li>A subject line proven to work in their region</li><li>Their ICP profile and top 3 pain points</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>Email or LinkedIn account open on screen</li><li>One customer success story they can reference</li><li>A list of 10+ contacts to send to: rough is fine</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–5 min</span><span>Pick ONE format. Not a campaign plan: one action. "Today we're writing the webinar invite email." That's it.</span></div>
+          <div class="ml-aitem"><span class="ml-time">5–20 min</span><span>Write the first draft together. Subject line, 3 sentences, one CTA. They rewrite it in their voice immediately after.</span></div>
+          <div class="ml-aitem"><span class="ml-time">20–28 min</span><span>Build the send list right now. Names from their CRM, LinkedIn, or contacts. Not later: now.</span></div>
+          <div class="ml-aitem"><span class="ml-time">28–30 min</span><span>Schedule the send. A specific date and time. Not "this week": Thursday at 10am.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: One campaign piece drafted, send list built, date scheduled. A thing that will actually go out: not a plan.</div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🌐</div><div class="ml-info"><div class="ml-title">Website & partner page audit</div><div class="ml-sub">Screen-share their page, find 3 high-leverage fixes, assign deadlines · 45 min</div></div><div class="ml-tag ml-direct">Direct</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>Their partner page open: compare vs. top partners</li><li>Their website open: read as a cold prospect</li><li>3 keywords their ICP would search</li><li>2–3 strong partner page examples from the directory</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>Screen share of both pages</li><li>Their last 2 customer case studies: rough is fine</li><li>Their value proposition in one sentence (if they don't have one, that's the meeting)</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–15 min</span><span>Review partner page together. Score: logo / description / references / ICP-specific language. Write the improved description live in the meeting.</span></div>
+          <div class="ml-aitem"><span class="ml-time">15–30 min</span><span>Review website as a cold prospect: would you contact this company? Identify the top 3 gaps: weak headline, no case studies, no clear CTA.</span></div>
+          <div class="ml-aitem"><span class="ml-time">30–40 min</span><span>Pick the highest-leverage fix. Write it together right now. Headline rewrite, case study outline: whatever it is, produce it in the meeting.</span></div>
+          <div class="ml-aitem"><span class="ml-time">40–45 min</span><span>Assign the other 2 fixes with specific dates. "Case study published by [date]. Contact form updated by [date]."</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner page description updated this week. Two more fixes scheduled with dates. Their page now converts better than before you met.</div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">💎</div><div class="ml-info"><div class="ml-title">Upsell & expansion session</div><div class="ml-sub">Find hidden revenue in existing customers · 45 min</div></div><div class="ml-tag ml-direct">Direct</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>Module expansion map: what apps naturally follow what they've already sold</li><li>Upsell conversation examples ("we added Accounting 6 months after Sales")</li><li>Commission impact of each additional module</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>List of current customers + modules they're using today</li><li>Which customers they have the best relationship with</li><li>A rough sense of each customer's pain or growth area</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–15 min</span><span>Map each customer: what modules are they on? What are they still doing manually or in another tool? Build the gap list together.</span></div>
+          <div class="ml-aitem"><span class="ml-time">15–30 min</span><span>For each gap, draft the upsell angle and write the outreach message: "You're on Sales and Inventory: have you looked at what Manufacturing could do for your production flow?"</span></div>
+          <div class="ml-aitem"><span class="ml-time">30–40 min</span><span>Prioritize: 2 customers most likely to say yes this quarter. Build a mini account plan for each.</span></div>
+          <div class="ml-aitem"><span class="ml-time">40–45 min</span><span>Schedule the customer conversations with a specific date. "Call [Customer A] by Thursday. Here's your opening line."</span></div>
+        </div>
+        <div class="ml-win">✅ Success: 2–3 upsell conversations scheduled with specific customers, with a clear message prepared for each.</div>
+        <div class="co co-t" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">💡 Revenue hiding in plain sight</div><p>Most partners underestimate expansion revenue in their current base. A customer on Sales + CRM who hasn't been offered Accounting is a missed opportunity that costs nothing to pursue.</p></div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">📞</div><div class="ml-info"><div class="ml-title">Cold calling framework build</div><div class="ml-sub">Build their ICP script from scratch: then role-play it · 60 min</div></div><div class="ml-tag ml-direct">Direct</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>A proven structure: Hook → Pain question → Odoo angle → Ask</li><li>Top 3 "no" responses and how to handle each</li><li>Their ICP: job title, industry, company size, likely pain</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>Their best-won customer story: how did that conversation start?</li><li>The industry they know best</li><li>Honest answer: "What do you say right now in the first 30 seconds?"</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–10 min</span><span>Audit their current opening. They pitch you cold: you react as the prospect. What's working? What makes you want to hang up?</span></div>
+          <div class="ml-aitem"><span class="ml-time">10–25 min</span><span>Build the new script: Hook (one sentence about them, not you) → Pain question → Odoo angle → Ask (15-min call, not a demo). Write it together.</span></div>
+          <div class="ml-aitem"><span class="ml-time">25–45 min</span><span>Role-play 3 times: interested, busy, skeptical prospect. Refine after each round. Partner does the talking: you coach.</span></div>
+          <div class="ml-aitem"><span class="ml-time">45–60 min</span><span>Handle "we already have something" and "send me an email." Practice each once. Schedule first 10 calls for this week.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Written script they're comfortable using. 10 calls scheduled this week. Top 3 objections handled with confidence.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="ml-section-label" style="margin-top:28px">
+    <span class="ml-pill ml-indirect" style="font-size:12px">🔁 Indirect revenue meetings</span>
+    <span style="font-size:12.5px;color:var(--tl);margin-left:8px">AM builds capacity, willingness, or skill. Revenue follows one step behind</span>
+  </div>
+
+  <div class="mlg">
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">💡</div><div class="ml-info"><div class="ml-title">Motivational audit</div><div class="ml-sub">Find the personal win: then connect every action to it · 30 min</div></div><div class="ml-tag ml-indirect">Indirect</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <p style="margin-bottom:12px;font-size:13px">You cannot motivate everyone the same way. Find the lever before you try to pull it. Some partners are competitive: show them the leaderboard. Some are recognition-driven. Some just want security. The conversation that uncovers this is the most valuable 30 minutes you'll spend.</p>
+        <div class="ml2col">
+          <div><div class="ml-section">The key questions</div><ul class="bl"><li>"What does success look like for you in 3 years? Not pipeline: life."</li><li>"What would you do with double the revenue?"</li><li>"Is there a partner in this network you respect and want to be like?"</li><li>"What's the one thing that would make this year feel like a real win?"</li></ul></div>
+          <div><div class="ml-section">Motivation types: know which one</div><ul class="bl"><li><strong>Competitive:</strong> show leaderboard: "partner X in your region just hit Silver"</li><li><strong>Recognition:</strong> public shoutout, newsletter feature, invite to present at event</li><li><strong>Security:</strong> show fixed costs are covered, reduce risk of the next step</li><li><strong>Legacy:</strong> "you could be the #1 partner in [country] in 3 years"</li><li><strong>Freedom:</strong> "what would it take for this to run without you?"</li></ul></div>
+        </div>
+        <div class="ml-win">✅ Success: You know their personal win. Every subsequent conversation: hiring, cert, marketing: connects to that specific motivation. Nothing feels generic again.</div>
+        <div class="co co-p" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">💡 The ego play</div><p>Some partners need to feel they're winning a competition they didn't know they were in. "You're 20% behind the top partner in your city right now" can be more motivating than any commission simulator. Know when to use it.</p></div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🧑‍💼</div><div class="ml-info"><div class="ml-title">Hiring decision session</div><div class="ml-sub">Make the first hire feel inevitable, not terrifying · 45 min</div></div><div class="ml-tag ml-indirect">Indirect</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>Their revenue for the last 3 months</li><li>Number of deals turned down or lost to capacity</li><li>Junior consultant salary range for their market</li><li>Certification roadmap: what the hire needs to produce in 90 days</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>Honest monthly fixed cost number</li><li>Projects turned down in the last 6 months</li><li>Their biggest fear about hiring ("what if we don't have enough work?")</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–10 min</span><span>Fixed costs first: do they know the number? Can they cover it consistently? If not, start here: this is the foundation.</span></div>
+          <div class="ml-aitem"><span class="ml-time">10–25 min</span><span>Build the ROI case: "You turned down 3 projects this quarter at avg $X = $Y left on table. A junior at $Z/month pays for itself after deal 2." Real numbers on screen.</span></div>
+          <div class="ml-aitem"><span class="ml-time">25–35 min</span><span>Propose the freelancer test: one project-based hire before full-time. Lower risk, test demand, build management muscle.</span></div>
+          <div class="ml-aitem"><span class="ml-time">35–45 min</span><span>Build the cert roadmap for the hire. "If you hired today, they'd need PLO + these 2 certs to reach Silver with you. That unlocks [X commission increase]."</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner agrees to post a freelance role or take one first step. Numbers are on paper, fear is named and addressed.</div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🔬</div><div class="ml-info"><div class="ml-title">Odoo mastery session</div><div class="ml-sub">Teach selling and product at the same time: on their weakest module · 45 min</div></div><div class="ml-tag ml-indirect">Indirect</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>One module the partner avoids or demos poorly</li><li>Top 3 business problems it solves for their ICP</li><li>A demo account with realistic sample data (Airproof or Tecpro)</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>The module they're most afraid to demo</li><li>A prospect who asked about this module and they changed the subject</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–10 min</span><span>"If a prospect asked you to demo [module] tomorrow, what would you do?" Honest answer. This is the baseline.</span></div>
+          <div class="ml-aitem"><span class="ml-time">10–30 min</span><span>Demo the module as a sales pitch for their ICP: not a training. "Here's the pain. Here's how Odoo solves it. Here's the moment the prospect says yes." You demo, they watch, then they repeat it.</span></div>
+          <div class="ml-aitem"><span class="ml-time">30–40 min</span><span>They demo back to you. You play the skeptical prospect. Push on pain points. Coach in real time.</span></div>
+          <div class="ml-aitem"><span class="ml-time">40–45 min</span><span>Identify the one prospect they should call this week to offer this module. Write the opening line together.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner can demo that module confidently. A specific prospect call is scheduled to use it this week.</div>
+        <div class="co co-t" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">💡 Which module to pick</div><p>Choose the one most relevant to their most common prospect. Manufacturing for industrial clients. Accounting for any B2B. The module that unlocks a new vertical is always the highest-leverage choice.</p></div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🔗</div><div class="ml-info"><div class="ml-title">Expert introduction</div><div class="ml-sub">Connect them directly to someone who solves what you can't: then step back · 30 min</div></div><div class="ml-tag ml-indirect">Indirect</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <p style="margin-bottom:12px;font-size:13px">The bridge AM connects partners to the right expert and steps back. The wall AM makes everything go through them. Being the bridge builds more loyalty: the partner feels like they have access to the whole Odoo ecosystem, not just one contact.</p>
+        <div class="ml2col">
+          <div><div class="ml-section">When to call this meeting</div><ul class="bl"><li>Keeps losing hosting deals → Odoo.sh specialist</li><li>Has manufacturing prospect they can't scope → MRP functional expert</li><li>Demo close rate is low → presales expert or BSA</li><li>Building a dev team → senior Odoo developer</li><li>Wants to grow but doesn't know how → Q.II mentor partner</li></ul></div>
+          <div><div class="ml-section">How to run it</div><ul class="bl"><li>Brief the expert beforehand on the partner's specific situation</li><li>Attend the first call to make the intro warm: then step back</li><li>Let them connect directly after meeting 1</li><li>Don't become a bottleneck. Make the connection, not the relationship.</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–5 min</span><span>AM introduces both: "This is [Expert]: they specialize in [X]. This is [Partner]: their specific challenge is [Y]."</span></div>
+          <div class="ml-aitem"><span class="ml-time">5–25 min</span><span>Expert and partner talk directly. AM listens. Only step in if the conversation stalls.</span></div>
+          <div class="ml-aitem"><span class="ml-time">25–30 min</span><span>Confirm next steps between them. Exchange direct contact. AM's job here is done.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner has a direct line to the expert. The specific blocker is solved within 1–2 follow-up sessions. You were not required.</div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">🧩</div><div class="ml-info"><div class="ml-title">Deal post-mortem</div><div class="ml-sub">Deconstruct a lost deal to win the next one · 45 min</div></div><div class="ml-tag ml-indirect">Indirect</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <p style="margin-bottom:12px;font-size:13px">The most underused meeting in partner management. A lost deal contains more information about how to win than any training. Most partners skip this because it's uncomfortable: that's exactly why you need to lead it.</p>
+        <div class="ml2col">
+          <div><div class="ml-section">AM brings</div><ul class="bl"><li>A 5-stage post-mortem frame: Qualification → Discovery → Demo → Proposal → Close</li><li>No judgment: pure diagnosis</li><li>One question per stage: "What happened here?"</li></ul></div>
+          <div><div class="ml-section">Partner brings</div><ul class="bl"><li>One deal lost in the last 60 days: honest account</li><li>What the prospect said when they said no</li><li>Willingness to be honest about what they'd do differently</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">0–5 min</span><span>Set the tone: "This isn't about blame. It's about finding the pattern so we win the next one."</span></div>
+          <div class="ml-aitem"><span class="ml-time">5–25 min</span><span>Walk through each stage. At each: "What happened? What did you say? What red flags did you miss?" Take notes on the pivot moment.</span></div>
+          <div class="ml-aitem"><span class="ml-time">25–35 min</span><span>Find the real pivot point: where the deal started to slip. It's almost always earlier than the partner thinks. Usually at qualification, not close.</span></div>
+          <div class="ml-aitem"><span class="ml-time">35–45 min</span><span>Write 2 rules together: "Next time someone says [X], I will [Y]." These become their qualification checklist.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner identifies the real reason the deal was lost. They have 2 new qualification rules. The next similar deal goes differently.</div>
+        <div class="co co-r" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">⚠ The uncomfortable truth</div><p>Most deals are lost at qualification, not at close. If the partner keeps losing at proposal stage, the real problem is they're pitching to the wrong prospects. The post-mortem is how you find that.</p></div>
+      </div>
+    </div>
+
+    <div class="mlcard" onclick="toggleML(this)">
+      <div class="mlhead"><div class="ml-ico">📅</div><div class="ml-info"><div class="ml-title">Weekly accountability check-in</div><div class="ml-sub">15 minutes: not a meeting, a ritual · Every week</div></div><div class="ml-tag ml-indirect">Indirect</div><div class="ml-arrow">▸</div></div>
+      <div class="mlbody">
+        <p style="margin-bottom:12px;font-size:13px">This is not a biweekly meeting. It's informal weekly contact: a WhatsApp voice note, a quick call, a two-sentence message. It keeps the partner moving between formal sessions and signals that you're in their corner, not just managing them.</p>
+        <div class="ml2col">
+          <div><div class="ml-section">Monday: one question</div><ul class="bl"><li>"What's the one thing you're going to move forward this week?"</li><li>Don't accept "general business": push for a specific action</li><li>Write it down. You'll reference it Friday.</li></ul></div>
+          <div><div class="ml-section">Friday: one check</div><ul class="bl"><li>"Did [the thing] happen? If yes: great. If no: what got in the way?"</li><li>No judgment on a miss. Just: "What do we do differently next week?"</li><li>One WhatsApp message or 5-minute call. Keep it light.</li></ul></div>
+        </div>
+        <div class="ml-agenda">
+          <div class="ml-aitem"><span class="ml-time">Between meetings</span><span>Share an industry article relevant to their vertical. Tag them in a new Odoo feature that fits their niche. Forward a lead that came in for their region. None of these require a response: you're just staying present.</span></div>
+          <div class="ml-aitem"><span class="ml-time">The rule</span><span>Not every message can be about pipeline or quotations. If every contact is transactional, they'll start filtering you out. Mix business with genuine interest in their world.</span></div>
+        </div>
+        <div class="ml-win">✅ Success: Partner feels like they have someone in their corner: not a manager. The relationship becomes the reason they don't want to disappoint you.</div>
+        <div class="co co-p" style="margin-top:10px;margin-bottom:0"><div class="co-lbl">💡 The informal daily rhythm</div><p>The biweekly is the formal cadence. But the best AM relationships run on near-daily informal contact. A voice note. A shared article. A quick thought. This is what makes a partner feel like they have an ally.</p></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="div"></div>
+  <div class="co co-p">
+    <div class="co-lbl">The revenue lens: use it on every meeting you schedule</div>
+    <p>Before scheduling any meeting, ask: <strong>does this trace to revenue, directly or indirectly?</strong> Direct = pipeline, leads, demos, campaigns, upsells, cold calls. Indirect = capacity (hiring), willingness (motivation, accountability), skill (Odoo knowledge, sales training), connections (experts, mentors). If you can't answer the question, the meeting isn't ready to schedule.</p>
+  </div>
+
+</div></div>
+<!-- ═══ END MEETING LIBRARY ═══ -->
+<footer>Odoo Channel Partner Management &nbsp;·&nbsp; Partner Activation Framework &nbsp;·&nbsp; Confidential</footer>
+
+<script>
+function S(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const qd={
+  1:{c:'#8A5510',goal:'Protect revenue and explore growth ambition',inv:'Medium',steps:[
+    'Check implementation capacity: is delivery internal or subcontracted?',
+    'Evaluate revenue dependency: is one customer driving most of the revenue? That is a risk.',
+    'Validate growth ambition: do they want to grow, or are they comfortable where they are?',
+    'If growth ambition exists, start exploring the Q.II path. Set quarterly milestones.',
+    'If no ambition: focus on making their current book more efficient and repeatable.'
+  ]},
+  2:{c:'#1A6B2E',goal:'Scale revenue, team, and market reach',inv:'High',steps:[
+    'Set quarterly goals by tier: Silver, then Gold. Track users sold and invoiced each quarter.',
+    'Biweekly meetings are the minimum. These are your highest-value partners.',
+    'Build a GTM expansion plan: new countries, new verticals, new customer segments.',
+    'Help them build a hiring roadmap and MKT investment plan with real numbers.',
+    'Give early access to upcoming features so they can market ahead of the competition.',
+    'Run a Quarterly Strategic QBR meeting: review the last quarter together, set goals for the next one, and agree on the top 3 priorities.'
+  ]},
+  3:{c:'#8B1A23',goal:'Diagnose fast and make a go/no-go decision',inv:'Low',steps:[
+    'Run a diagnostic session: motivation, blockers, and activity level.',
+    'Issue a formal commitment plan: 10 new users, 1 certification, 2 qualified leads. Hard deadline.',
+    'Do not invest heavily if the partner is not meeting you halfway.',
+    '30 days of no improvement: send the 30-day partnership closure notice.',
+    'Protect your time. There are Q.IV partners waiting for your attention.'
+  ]},
+  4:{c:'#134D8A',goal:'Activate potential and generate the first consistent deals',inv:'High',steps:[
+    'Start the 90-day activation plan immediately. Day 0 prep is critical: know their data first.',
+    'Co-sell the first deal. Role-play the demo. Bring at least one qualified lead.',
+    'Connect with a mentor partner. Unblock foundation issues: PLO, Q&A service, pre-sales.',
+    'Day 90 is a hard gate: success means Q.II path. No progress means Q.III protocol.',
+    'Set that expectation from Day 1. The plan has real consequences either way.'
+  ]}
+};
+
+function selQ(n,el){
+  document.querySelectorAll('.mcell').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  const d=qd[n];
+  const det=document.getElementById('qdet');
+  det.style.display='block';
+  det.style.borderLeftColor=d.c;
+  const invColor = d.inv==='High'?'#1A6B2E':d.inv==='Medium'?'#8A5510':'#8B1A23';
+  const invBg   = d.inv==='High'?'#EBF7EE':d.inv==='Medium'?'#FEF5E7':'#FDECEA';
+  const labels=['⚡ Q.I','⭐ Q.II','⚠️ Q.III','🚀 Q.IV'];
+  det.innerHTML='<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap"><h3 style="color:'+d.c+';font-size:15px">'+labels[n-1]+'</h3><span style="background:'+invBg+';color:'+invColor+';font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px">AM investment: '+d.inv+'</span></div><p style="font-size:13px;font-weight:700;color:'+d.c+';margin-bottom:8px">Goal: '+d.goal+'</p><ul>'+d.steps.map(p=>'<li style="font-size:13px;color:#5A4F5F;margin-bottom:6px;line-height:1.55">'+p+'</li>').join('')+'</ul>';
+  det.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function selP(id){
+  document.querySelectorAll('.pcard').forEach(c=>c.classList.remove('active'));
+  document.querySelectorAll('.pbook').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pc-'+id).classList.add('active');
+  const pb=document.getElementById('pb-'+id);
+  pb.classList.add('active');
+  pb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function toggleML(card){
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.mlcard').forEach(c => c.classList.remove('open'));
+  if(!isOpen) card.classList.add('open');
+}
+</script>
+</body>
+</html>
